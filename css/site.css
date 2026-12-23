@@ -313,3 +313,12 @@ body.menu-open .mini-player,body:has(dialog[open]) .mini-player{visibility:hidde
 .sound-stage.pulse-live{box-shadow:inset 0 0 0 1px #ff087f75,0 0 30px rgba(255,8,127,var(--pulse-glow,.1))}
 @media(max-width:767px){.pulse-toggle{min-height:44px}.pulse-controls{margin-top:10px}.pulse-controls+.visualizer{margin-top:6px}.pulse-track.reacting i{max-height:100%}}
 @media(prefers-reduced-motion:reduce){.visualizer.reacting i,.pulse-track.reacting i{transition:none}}
+
+/* PULSO 99 · single-ship hyperdrive. The existing star canvas handles the
+   full-screen streaks. No overlay, scroll interception, or additional canvas. */
+.scroll-ship{isolation:isolate}
+.scroll-ship::before,.scroll-ship::after{content:"";position:absolute;z-index:-1;pointer-events:none;right:80%;top:54%;opacity:0;transform-origin:right center;transform:translateY(-50%) scaleX(0)}
+.scroll-ship.warping::before{width:147%;height:13%;opacity:var(--warp-thrust,0);transform:translateY(-50%) scaleX(var(--warp-thrust,0));background:linear-gradient(90deg,transparent 0%,#ff087f60 35%,#ff087f 75%,#fff0cf 100%);clip-path:polygon(0 50%,84% 12%,100% 0,100% 100%,84% 88%)}
+.scroll-ship.warping::after{width:105%;height:3%;opacity:var(--warp-thrust,0);transform:translateY(-50%) scaleX(var(--warp-thrust,0));background:linear-gradient(90deg,transparent,#ff91c7 70%,#fff0cf)}
+.scroll-ship.parked::before,.scroll-ship.parked::after{opacity:0}
+@media(prefers-reduced-motion:reduce){.scroll-ship::before,.scroll-ship::after{display:none}}

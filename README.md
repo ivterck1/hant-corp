@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.10
+# HANT CORP / Pulso 99 — borrador 0.11
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -18,7 +18,7 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 - robots.txt y meta robots bloquean indexación mientras se revisa el borrador.
 
 ## Nave
-La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Al llegar al footer desacelera, crece, se dirige a su estación y permanece anclada en el arco final; al subir vuelve a despegar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento.
+La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Al llegar al footer desacelera, crece, se dirige a su estación y permanece anclada en el arco final; al subir vuelve a despegar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento. El salto al hiperespacio añade un impulso breve de 560–840 ms al seleccionar destinos del menú, enlaces de servicios del hero o volver al inicio: estelas más largas, aceleración del campo estelar y una cola de propulsión de la misma nave. No intercepta enlaces ni desplaza el foco; se cancela al navegar manualmente y respeta tanto la preferencia de movimiento reducido como la pausa de estrellas. La nave conserva el estacionamiento en el hero y el footer.
 
 ## Navegación móvil
 Menú de pantalla completa con transición descendente, tipografía editorial, accesos directos a inicio/contacto y cotización por WhatsApp. El encabezado conserva su color y selector ES/EN/FR. Se cierra al seleccionar una sección o pulsar Escape, bloquea el fondo mientras está abierto y respeta la preferencia de movimiento reducido. La navegación de escritorio se conserva.

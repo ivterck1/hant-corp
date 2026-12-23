@@ -231,9 +231,50 @@ const companion=$("#scroll-ship"),anchor=$("#ship-anchor"),footerAnchor=$("#foot
 let direction=1,lastScroll=window.scrollY,shipFrame=0;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const smooth=n=>n*n*(3-2*n);
-function updateCompanion(){
+// A short, non-blocking hyperspace impulse on intentional section navigation.
+// Native anchors retain scrolling, hash/history, focus and keyboard behavior.
+let warp=null;
+function warpStrength(now=performance.now()){
+ if(!warp||reduce.matches||document.hidden)return 0;
+ const elapsed=now-warp.start;
+ if(elapsed>=warp.duration)return 0;
+ const p=clamp(elapsed/warp.duration,0,1);
+ return smooth(clamp(p/.15,0,1))*(1-smooth(clamp((p-.34)/.66,0,1)));
+}
+function warpActive(now=performance.now()){
+ return Boolean(warp&&!reduce.matches&&!document.hidden&&now-warp.start<warp.duration);
+}
+function stopWarp(){
+ if(warp){warp=null;queueCompanion()}
+}
+function startWarp(target){
+ if(reduce.matches||document.hidden||!target)return;
+ const scroller=document.scrollingElement||document.documentElement;
+ const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+ const destination=clamp(window.scrollY+target.getBoundingClientRect().top-padding,0,Math.max(0,scroller.scrollHeight-window.innerHeight));
+ const delta=destination-window.scrollY;
+ if(Math.abs(delta)<64){stopWarp();return}
+ warp={start:performance.now(),duration:clamp(510+Math.abs(delta)*.075,560,840),direction:delta>0?1:-1};
+ queueCompanion();
+}
+document.addEventListener("click",event=>{
+ if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ const link=event.target.closest?.('#nav a[href^="#"], .small-logo[href="#inicio"], .pulse-links a[href^="#"], .footer-links a[href="#inicio"]');
+ if(!link)return;
+ const target=document.getElementById(link.getAttribute("href").slice(1));
+ startWarp(target);
+});
+// Cancel the special impulse on deliberate manual scroll, not native scrolling.
+window.addEventListener("wheel",stopWarp,{passive:true});
+window.addEventListener("touchstart",stopWarp,{passive:true});
+document.addEventListener("keydown",event=>{
+  if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(event.key)&&!event.target.closest?.("button,a,input,textarea,select,audio,video"))stopWarp();
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopWarp()});
+function updateCompanion(now=performance.now()){
  shipFrame=0;
- const sy=window.scrollY,mobile=document.documentElement.clientWidth<=767;
+ const sy=window.scrollY,mobile=document.documentElement.clientWidth<=767,activeWarp=warpActive(now),boost=warpStrength(now);
+ if(!activeWarp)warp=null;
  if(Math.abs(sy-lastScroll)>1)direction=sy>lastScroll?1:-1;
  lastScroll=sy;
  const r=anchor.getBoundingClientRect(),f=footerAnchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
@@ -245,7 +286,7 @@ function updateCompanion(){
  const dockThreshold=Math.min(56,approachDistance*.18);
  const arrival=smooth(clamp((approachDistance-remaining)/(approachDistance-dockThreshold),0,1));
  const stationX=f.left+f.width/2,stationY=f.top+f.height/2;
- const travelX=w-(mobile?17:27),travelY=clamp(h*.46,96,Math.max(97,h-94));
+ const travelX=w-(mobile?17:27),travelY=clamp(h*.46+(warp?.direction||0)*boost*(mobile?13:23),96,Math.max(97,h-94));
  let x,y,width,angle,parked=false;
  if(reduce.matches){
    // With reduced motion, the ship is anchored at either end of the page;
@@ -256,7 +297,7 @@ function updateCompanion(){
    companion.style.visibility=(atFooter||(r.bottom>0&&r.top<h))?"visible":"hidden";
  }else{
    const mix=(a,b,p)=>a+(b-a)*p;
-   const cruiseAngle=direction*76;
+   const cruiseAngle=direction*76+(warp?.direction||0)*boost*9;
    x=mix(mix(anchorX,travelX,flight),stationX,arrival);
    y=mix(mix(anchorY,travelY,flight),clamp(stationY,80,Math.max(81,h-52)),arrival);
    width=mix(mix(r.width,mobile?37:56,flight),f.width,arrival);
@@ -270,12 +311,18 @@ function updateCompanion(){
  companion.classList.toggle("docked",!reduce.matches&&flight>.95&&arrival<.05);
  companion.classList.toggle("parked",parked);
  footerFlight.classList.toggle("arrived",parked);
+ const thrust=parked?0:boost*Math.min(1,flight*1.8)*(1-arrival);
+ companion.classList.toggle("warping",thrust>.025);
+ if(thrust>.025)companion.style.setProperty("--warp-thrust",thrust.toFixed(3));
+ else companion.style.removeProperty("--warp-thrust");
+ if(activeWarp)queueCompanion();
 }
 function queueCompanion(){if(!shipFrame)shipFrame=requestAnimationFrame(updateCompanion)}
 window.addEventListener("scroll",queueCompanion,{passive:true});
 window.addEventListener("resize",queueCompanion,{passive:true});
 document.addEventListener("hant:language",queueCompanion);
-if(reduce.addEventListener)reduce.addEventListener("change",queueCompanion);
+if(reduce.addEventListener)reduce.addEventListener("change",()=>{if(reduce.matches)stopWarp();queueCompanion()});
+else if(reduce.addListener)reduce.addListener(()=>{if(reduce.matches)stopWarp();queueCompanion()});
 updateCompanion();
 if(document.fonts?.ready)document.fonts.ready.then(queueCompanion);
 function fitPreview(){
@@ -494,14 +541,14 @@ const musicPulse={energy:0,beat:0};
   star.color=Math.random()<.105?"255,8,127":Math.random()<.30?"187,202,226":"245,246,255";
   return star;
  }
- function draw(dt,boost,staticFrame=false){
+ function draw(dt,boost,staticFrame=false,hyper=0){
   const rhythm=staticFrame?0:musicPulse.beat,energy=staticFrame?0:musicPulse.energy;
   ctx.clearRect(0,0,width,height);
   // Slow interstellar drift accelerates briefly on scroll. The vanishing
   // point gently follows the direction of the companion ship.
   const cx=width*.5,cy=height*(.46+heading*.045);
   for(const star of stars){
-   if(!staticFrame)star.z-=(.034+boost*.21+rhythm*.075)*dt;
+   if(!staticFrame)star.z-=(.034+boost*.21+rhythm*.075+hyper*.48)*dt;
    if(star.z<.085){resetStar(star)}
    let x=cx+star.x/star.z,y=cy+star.y/star.z;
    if(x<-16||x>width+16||y<-16||y>height+16){
@@ -509,8 +556,12 @@ const musicPulse={energy:0,beat:0};
    }
    const depth=1-star.z,alpha=Math.min(.97,star.brightness*(.60+depth*.40)*(1+energy*.16));
    // Nearer points lengthen into thin motion streaks under acceleration.
-   const tail=star.z+(staticFrame?0:.006+boost*.067+rhythm*.025)*(0.5+depth);
-   const tx=cx+star.x/tail,ty=cy+star.y/tail;
+   const tail=star.z+(staticFrame?0:.006+boost*.067+rhythm*.025+hyper*.20)*(0.5+depth);
+   let tx=cx+star.x/tail,ty=cy+star.y/tail;
+   if(hyper>0){
+    const length=Math.hypot(x-tx,y-ty),limit=Math.min(124,width*.19);
+    if(length>limit){const factor=limit/length;tx=x+(tx-x)*factor;ty=y+(ty-y)*factor}
+   }
    const radius=Math.min(1.8,star.size*(.72+depth*.68));
    ctx.fillStyle="rgba("+star.color+","+alpha.toFixed(3)+")";
    if(!staticFrame&&Math.hypot(x-tx,y-ty)>1.35){
@@ -540,8 +591,10 @@ const musicPulse={energy:0,beat:0};
   if(now-last>=1000/30){
    const dt=Math.min(.06,(now-last)/1000);last=now;
    impulse*=Math.exp(-dt*3.5);
-   heading+=(scrollSign*Math.min(1,impulse)-heading)*Math.min(1,dt*4);
-   draw(dt,impulse);
+   const hyper=warpStrength(now);
+   const course=hyper>.02?(warp?.direction||scrollSign):scrollSign;
+   heading+=(course*Math.min(1,impulse+hyper*.8)-heading)*Math.min(1,dt*4);
+   draw(dt,impulse,false,hyper);
   }
   raf=requestAnimationFrame(tick);
  }
