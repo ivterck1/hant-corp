@@ -58,10 +58,10 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
  for script in head.xpath('./script[@src]'):
   s=script.get('src')
-  if s.startswith('../js/site.js'):script.set('src','site.js?v=3')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=4')
   if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
  # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
- etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=3')
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=4')
  etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
  etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
  for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):

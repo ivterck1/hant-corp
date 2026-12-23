@@ -141,7 +141,23 @@ const miniLabels={
  en:{region:"Music player",close:"Close and pause player",returnTo:"Go to player: "},
  fr:{region:"Lecteur de musique",close:"Fermer et mettre en pause",returnTo:"Aller au lecteur : "}
 };
-// The dock uses a single fixed container and no entrance/exit transform.
+// Stable mobile dock: prefer CSS small viewport units. In legacy browsers,
+// capture the visible height once per width/orientation instead of following
+// each address-bar resize. On desktop CSS uses the usual bottom edge.
+const popDock=$(".pop-bottom-dock");
+const handheld=matchMedia("(max-width:767px)");
+let dockWidth=0;
+function updateLegacyDock(){
+ if(!handheld.matches||CSS.supports("height","100svh")){
+  dockWidth=0;popDock.style.removeProperty("--dock-stable-height");return;
+ }
+ const width=document.documentElement.clientWidth;
+ if(width===dockWidth)return;
+ dockWidth=width;
+ popDock.style.setProperty("--dock-stable-height",Math.round(window.visualViewport?.height||window.innerHeight)+"px");
+}
+updateLegacyDock();
+window.addEventListener("resize",updateLegacyDock,{passive:true});
 // Hysteresis avoids repeated visibility changes near the main audio player.
 let miniEngaged=false,playerVisible=false,visibilityTimer=0,lastCandidate=null;
 function updateMiniProgress(){
@@ -170,7 +186,8 @@ function mainPlayerRatio(){
  const r=audio.getBoundingClientRect(),header=$(".header").getBoundingClientRect();
  // A constant lower exclusion prevents the dock itself changing eligibility.
  const top=Math.max(0,header.bottom)+5;
- const bottom=Math.max(top,window.innerHeight-90);
+ const stableBottom=handheld.matches?popDock.getBoundingClientRect().top-10:window.innerHeight-90;
+ const bottom=Math.max(top,stableBottom);
  return r.height>0?Math.max(0,Math.min(r.bottom,bottom)-Math.max(r.top,top))/r.height:0;
 }
 function candidateVisibility(){
@@ -214,7 +231,7 @@ if("IntersectionObserver" in window){
  window.addEventListener("scroll",()=>{if(!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=0;observePlayer()})},{passive:true});
 }
 window.addEventListener("resize",()=>observePlayer(),{passive:true});
-window.visualViewport?.addEventListener("resize",()=>observePlayer(),{passive:true});
+
 observePlayer(true);updateMini();
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");

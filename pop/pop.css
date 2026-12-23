@@ -269,7 +269,7 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
 /* Remove the inherited third, empty grid row from the old portfolio selector. */
 #proyectos .work-layout,#proyectos .work-selector{grid-template-rows:auto;grid-auto-rows:auto;align-content:start;align-items:start}
 #proyectos .work-selector{grid-template-rows:repeat(2,auto)}
-/* The music player and WhatsApp now share a single immovable bottom dock. */
+/* Both floating controls share one dock. On handheld screens use a stable small-viewport anchor, not the dynamic browser bottom. */
 .pop-bottom-dock{position:fixed;inset-inline:19px;bottom:max(19px,env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;isolation:isolate}
 .pop-bottom-dock>.mini-player,.pop-bottom-dock>.floating-wa{position:relative;inset:auto;z-index:auto;transform:none;animation:none;transition:none;pointer-events:auto}
 .pop-bottom-dock>.mini-player{flex:0 1 366px;min-width:0;width:auto;max-width:366px}
@@ -280,13 +280,36 @@ body.menu-open .pop-bottom-dock,body:has(dialog[open]) .pop-bottom-dock{visibili
 body.menu-open .pop-bottom-dock>*,body:has(dialog[open]) .pop-bottom-dock>*{pointer-events:none}
 .footer{padding-bottom:82px}
 @media(max-width:767px){
- .pop-bottom-dock{inset-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));gap:7px;align-items:stretch}
- .pop-bottom-dock>.mini-player{flex:1 1 auto;width:auto;max-width:340px;min-width:0;min-height:58px;box-shadow:3px 3px 0 var(--ink);padding:6px;gap:5px}
- .pop-bottom-dock>.floating-wa{min-height:58px;justify-content:center;padding:8px 10px;gap:6px}
+ .pop-bottom-dock{
+  --dock-height:58px;
+  --dock-inset:max(14px,env(safe-area-inset-bottom,0px));
+  inset-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));
+  /* Fixed from the top of the smallest viewport: Chrome/Safari toolbar
+     expansion/collapse cannot move this anchor to a new bottom edge. */
+  top:calc(var(--dock-stable-height,100vh) - var(--dock-height) - var(--dock-inset));
+  bottom:auto;
+  height:var(--dock-height);
+  gap:7px;align-items:stretch;
+  transform:translate3d(0,0,0);backface-visibility:hidden;
+  animation:none!important;transition:none!important;
+ }
+ @supports(height:100svh){
+  .pop-bottom-dock{top:calc(100svh - var(--dock-height) - var(--dock-inset))}
+ }
+ .pop-bottom-dock>.mini-player,.pop-bottom-dock>.floating-wa{
+  height:var(--dock-height);min-height:0;max-height:var(--dock-height);
+  animation:none!important;transition:none!important;transform:none!important;
+ }
+ /* Do not cover the keyboard or editing controls while typing a quote. */
+ body:has(#quote-form input:not([type=radio]):not([type=checkbox]):focus,.quote-form textarea:focus) .pop-bottom-dock{visibility:hidden;pointer-events:none}
+ body:has(#quote-form input:not([type=radio]):not([type=checkbox]):focus,.quote-form textarea:focus) .pop-bottom-dock>*{visibility:hidden;pointer-events:none}
+ .pop-bottom-dock>.mini-player{flex:1 1 auto;width:auto;max-width:340px;min-width:0;box-shadow:3px 3px 0 var(--ink);padding:6px;gap:5px}
+ .pop-bottom-dock>.floating-wa{justify-content:center;padding:8px 10px;gap:6px}
  .pop-bottom-dock .mini-track-info{min-width:0;overflow:hidden}
  .pop-bottom-dock .mini-track-link{min-width:0}
  .pop-bottom-dock .mini-play,.pop-bottom-dock .mini-close{touch-action:manipulation}
  .footer.shell{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+ @supports(height:100svh){.footer.shell{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px) + max(0px,100lvh - 100svh))}}
 }
 @media(max-width:359px){
  .pop-bottom-dock{inset-inline:8px;gap:5px}
