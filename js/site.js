@@ -2,16 +2,23 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const base={}; $$("[data-t]").forEach(el=>base[el.dataset.t]=el.textContent.trim());
 const dictionary={
-en:{menuHome:"HOME",skip:"Skip to content",projects:"PROJECTS",process:"PROCESS",quote:"Get a WhatsApp quote",studio:"Independent creative studio in Mexico",tagline1:"Design you can see.",tagline2:"Music you can feel.",heroSub:"We create memorable websites and personalized music with AI.",webFrom:"From $2,500 MXN",soundFrom:"From $50 MXN",portfolio:"PORTFOLIO",selected:"Projects with personality.",projectNote:"Explore our test sites and original concepts.",demo:"Open demo",categoryCafe:"Coffee shop",categorySeafood:"Seafood",categorySushi:"Sushi",testProjects:"Test sites",originalConcepts:"Original concepts",categoryFood:"Gastronomy",categoryTravel:"Travel",categoryArch:"Architecture",webTitle:"Make your brand stand out.",webIntro:"Landing pages and websites shaped around your identity and goals.",from:"From",essentialTitle:"Your landing page, ready to connect.",w1:"Up to 5 sections",w2:"Mobile and desktop design",w3:"One language",w4:"WhatsApp and social links",w5:"Basic technical SEO",w6:"2 rounds of revisions",terms:"Estimated delivery: 5 to 7 business days after receiving materials. 50% deposit. Domain and hosting not included.",webCta:"Request my landing page",signature:"Exclusive design, additional sections, galleries, animations and special integrations.",customQuote:"Custom quote ↗",experience:"Visual storytelling, immersive experiences and bespoke 3D elements.",soundTitle:"Your story, turned into music.",soundIntro:"Personalized AI songs, cover art and audiovisual loops.",originalCover:"Original cover",watchVideo:"Watch music video",fullVideo:"Come a Little Closer · 2:56",playlist:"Playlist",trackCount:"8 tracks",catalog:"MUSIC CATALOG",catalogPending:"Coming soon",audioPending:"The studio's full songs will be available here.",testAudio:"Test a local MP3",testNote:"For this preview only. Your audio is not uploaded to any server.",song:"SONG",songDesc:"Personalized song in MP3.",cover:"SONG + COVER",coverDesc:"Song and personalized cover artwork.",motion:"SONG + VIDEO",motionDesc:"Song, cover and short experimental video loop.",request:"Request",soundTerms:"Starting prices. Payment in advance. 3 revisions included; 3 additional revisions for $50 MXN. Songs in multiple languages.",processTitle:"From idea to result.",p1:"Tell us your idea.",p1d:"We learn about your business, goals and style.",p2:"Define the scope.",p2d:"We agree on price, timing and creative direction.",p3:"Create and deliver.",p3d:"We review the result with you before final delivery.",contact:"CONTACT",contactTitle:"Let's make something different.",contactCopy:"Tell us what you want to create. We work with projects throughout Mexico.",backTop:"Back to top ↑",close:"Close"},
-fr:{menuHome:"ACCUEIL",skip:"Aller au contenu",projects:"PROJETS",process:"MÉTHODE",quote:"Devis par WhatsApp",studio:"Studio créatif indépendant au Mexique",tagline1:"Un design qui se voit.",tagline2:"Une musique qui se ressent.",heroSub:"Nous créons des sites web mémorables et des chansons personnalisées avec l'IA.",webFrom:"À partir de 2 500 $ MXN",soundFrom:"À partir de 50 $ MXN",portfolio:"PORTFOLIO",selected:"Des projets avec du caractère.",projectNote:"Explorez nos sites de test et nos concepts originaux.",demo:"Ouvrir la démo",categoryCafe:"Café",categorySeafood:"Fruits de mer",categorySushi:"Sushi",testProjects:"Sites de test",originalConcepts:"Concepts originaux",categoryFood:"Gastronomie",categoryTravel:"Tourisme",categoryArch:"Architecture",webTitle:"Donnez du caractère à votre marque.",webIntro:"Landing pages et sites web conçus selon votre identité et vos objectifs.",from:"Dès",essentialTitle:"Votre landing page, prête à vous connecter.",w1:"Jusqu'à 5 sections",w2:"Design mobile et ordinateur",w3:"Une langue",w4:"WhatsApp et réseaux sociaux",w5:"SEO technique de base",w6:"2 séries de retouches",terms:"Délai estimé : 5 à 7 jours ouvrés après réception des contenus. Acompte de 50 %. Domaine et hébergement non inclus.",webCta:"Créer ma landing page",signature:"Design exclusif, sections supplémentaires, galeries, animations et intégrations.",customQuote:"Devis personnalisé ↗",experience:"Narration visuelle, expériences immersives et éléments 3D sur mesure.",soundTitle:"Votre histoire, transformée en musique.",soundIntro:"Chansons personnalisées avec l'IA, pochettes et boucles audiovisuelles.",originalCover:"Pochette originale",watchVideo:"Voir le clip",fullVideo:"Come a Little Closer · 2:56",playlist:"Liste de lecture",trackCount:"8 titres",catalog:"CATALOGUE MUSICAL",catalogPending:"Bientôt disponible",audioPending:"Les chansons complètes du studio seront disponibles ici.",testAudio:"Tester un MP3 local",testNote:"Pour cette prévisualisation uniquement. Aucun fichier n'est envoyé à un serveur.",song:"CHANSON",songDesc:"Chanson personnalisée au format MP3.",cover:"CHANSON + POCHETTE",coverDesc:"Chanson et pochette personnalisée.",motion:"CHANSON + VIDÉO",motionDesc:"Chanson, pochette et courte vidéo expérimentale en boucle.",request:"Commander",soundTerms:"Prix à partir de. Paiement préalable. 3 retouches incluses ; 3 retouches supplémentaires pour 50 $ MXN. Chansons en plusieurs langues.",processTitle:"De l'idée au résultat.",p1:"Parlez-nous de votre idée.",p1d:"Nous découvrons votre activité, vos objectifs et votre style.",p2:"Définissons le projet.",p2d:"Nous convenons du prix, du délai et du concept créatif.",p3:"Créons et livrons.",p3d:"Nous validons le résultat ensemble avant la livraison.",contact:"CONTACT",contactTitle:"Créons quelque chose de différent.",contactCopy:"Parlez-nous de votre projet. Nous travaillons dans tout le Mexique.",backTop:"Retour en haut ↑",close:"Fermer"}
+en:{desktopView:"Desktop",mobileView:"Mobile",menuHome:"HOME",skip:"Skip to content",projects:"PROJECTS",process:"PROCESS",quote:"Get a WhatsApp quote",studio:"Independent creative studio in Mexico",tagline1:"Design you can see.",tagline2:"Music you can feel.",heroSub:"We create memorable websites and personalized music with AI.",webFrom:"From $2,500 MXN",soundFrom:"From $50 MXN",portfolio:"PORTFOLIO",selected:"Projects with personality.",projectNote:"Explore our test sites and original concepts.",demo:"Open demo",categoryCafe:"Coffee shop",categorySeafood:"Seafood",categorySushi:"Sushi",testProjects:"Test sites",originalConcepts:"Original concepts",categoryFood:"Gastronomy",categoryTravel:"Travel",categoryArch:"Architecture",webTitle:"Make your brand stand out.",webIntro:"Landing pages and websites shaped around your identity and goals.",from:"From",essentialTitle:"Your landing page, ready to connect.",w1:"Up to 5 sections",w2:"Mobile and desktop design",w3:"One language",w4:"WhatsApp and social links",w5:"Basic technical SEO",w6:"2 rounds of revisions",terms:"Estimated delivery: 5 to 7 business days after receiving materials. 50% deposit. Domain and hosting not included.",webCta:"Request my landing page",signature:"Exclusive design, additional sections, galleries, animations and special integrations.",customQuote:"Custom quote ↗",experience:"Visual storytelling, immersive experiences and bespoke 3D elements.",soundTitle:"Your story, turned into music.",soundIntro:"Personalized AI songs, cover art and audiovisual loops.",originalCover:"Original cover",watchVideo:"Watch music video",fullVideo:"Come a Little Closer · 2:56",playlist:"Playlist",trackCount:"8 tracks",catalog:"MUSIC CATALOG",catalogPending:"Coming soon",audioPending:"The studio's full songs will be available here.",testAudio:"Test a local MP3",testNote:"For this preview only. Your audio is not uploaded to any server.",song:"SONG",songDesc:"Personalized song in MP3.",cover:"SONG + COVER",coverDesc:"Song and personalized cover artwork.",motion:"SONG + VIDEO",motionDesc:"Song, cover and short experimental video loop.",request:"Request",soundTerms:"Starting prices. Payment in advance. 3 revisions included; 3 additional revisions for $50 MXN. Songs in multiple languages.",processTitle:"From idea to result.",p1:"Tell us your idea.",p1d:"We learn about your business, goals and style.",p2:"Define the scope.",p2d:"We agree on price, timing and creative direction.",p3:"Create and deliver.",p3d:"We review the result with you before final delivery.",contact:"CONTACT",contactTitle:"Let's make something different.",contactCopy:"Tell us what you want to create. We work with projects throughout Mexico.",backTop:"Back to top ↑",close:"Close"},
+fr:{desktopView:"Ordinateur",mobileView:"Mobile",menuHome:"ACCUEIL",skip:"Aller au contenu",projects:"PROJETS",process:"MÉTHODE",quote:"Devis par WhatsApp",studio:"Studio créatif indépendant au Mexique",tagline1:"Un design qui se voit.",tagline2:"Une musique qui se ressent.",heroSub:"Nous créons des sites web mémorables et des chansons personnalisées avec l'IA.",webFrom:"À partir de 2 500 $ MXN",soundFrom:"À partir de 50 $ MXN",portfolio:"PORTFOLIO",selected:"Des projets avec du caractère.",projectNote:"Explorez nos sites de test et nos concepts originaux.",demo:"Ouvrir la démo",categoryCafe:"Café",categorySeafood:"Fruits de mer",categorySushi:"Sushi",testProjects:"Sites de test",originalConcepts:"Concepts originaux",categoryFood:"Gastronomie",categoryTravel:"Tourisme",categoryArch:"Architecture",webTitle:"Donnez du caractère à votre marque.",webIntro:"Landing pages et sites web conçus selon votre identité et vos objectifs.",from:"Dès",essentialTitle:"Votre landing page, prête à vous connecter.",w1:"Jusqu'à 5 sections",w2:"Design mobile et ordinateur",w3:"Une langue",w4:"WhatsApp et réseaux sociaux",w5:"SEO technique de base",w6:"2 séries de retouches",terms:"Délai estimé : 5 à 7 jours ouvrés après réception des contenus. Acompte de 50 %. Domaine et hébergement non inclus.",webCta:"Créer ma landing page",signature:"Design exclusif, sections supplémentaires, galeries, animations et intégrations.",customQuote:"Devis personnalisé ↗",experience:"Narration visuelle, expériences immersives et éléments 3D sur mesure.",soundTitle:"Votre histoire, transformée en musique.",soundIntro:"Chansons personnalisées avec l'IA, pochettes et boucles audiovisuelles.",originalCover:"Pochette originale",watchVideo:"Voir le clip",fullVideo:"Come a Little Closer · 2:56",playlist:"Liste de lecture",trackCount:"8 titres",catalog:"CATALOGUE MUSICAL",catalogPending:"Bientôt disponible",audioPending:"Les chansons complètes du studio seront disponibles ici.",testAudio:"Tester un MP3 local",testNote:"Pour cette prévisualisation uniquement. Aucun fichier n'est envoyé à un serveur.",song:"CHANSON",songDesc:"Chanson personnalisée au format MP3.",cover:"CHANSON + POCHETTE",coverDesc:"Chanson et pochette personnalisée.",motion:"CHANSON + VIDÉO",motionDesc:"Chanson, pochette et courte vidéo expérimentale en boucle.",request:"Commander",soundTerms:"Prix à partir de. Paiement préalable. 3 retouches incluses ; 3 retouches supplémentaires pour 50 $ MXN. Chansons en plusieurs langues.",processTitle:"De l'idée au résultat.",p1:"Parlez-nous de votre idée.",p1d:"Nous découvrons votre activité, vos objectifs et votre style.",p2:"Définissons le projet.",p2d:"Nous convenons du prix, du délai et du concept créatif.",p3:"Créons et livrons.",p3d:"Nous validons le résultat ensemble avant la livraison.",contact:"CONTACT",contactTitle:"Créons quelque chose de différent.",contactCopy:"Parlez-nous de votre projet. Nous travaillons dans tout le Mexique.",backTop:"Retour en haut ↑",close:"Fermer"}
 };
-const projects=[{"name":"Mireka Café","img":"img/project-mireka.webp","url":"https://ivterck1.github.io/MirekaCafe/","kind":["CAFETERÍA / DEMOSTRACIÓN","COFFEE SHOP / DEMO","CAFÉ / DÉMONSTRATION"],"desc":["Una identidad editorial cálida con menú por categorías, especialidades y carrito para preparar pedidos por WhatsApp.","A warm editorial identity with menu categories, specialties and a cart for WhatsApp orders.","Une identité éditoriale chaleureuse, avec menu par catégories, spécialités et panier pour préparer les commandes WhatsApp."],"short":["Cafetería","Coffee shop","Café"],"key":"categoryCafe","height":649},{"name":"El Cangrejo Cevichero","img":"img/project-cangrejo.webp","url":"https://ivterck1.github.io/LandingPedidosEnLinea/","kind":["MARISCOS / DEMOSTRACIÓN","SEAFOOD / DEMO","FRUITS DE MER / DÉMONSTRATION"],"desc":["Diseño gastronómico de alto contraste, menú digital, selección de productos y flujo de pedidos por WhatsApp.","High-contrast restaurant design, digital menu, product selection and WhatsApp order flow.","Design gastronomique contrasté, menu numérique, sélection de produits et parcours de commande WhatsApp."],"short":["Mariscos","Seafood","Fruits de mer"],"key":"categorySeafood","height":593},{"name":"SUSHI NGADA","img":"img/project-sushi.webp","url":"https://ivterck1.github.io/Sushingada/","kind":["SUSHI / DEMOSTRACIÓN","SUSHI / DEMO","SUSHI / DÉMONSTRATION"],"desc":["Identidad japonesa urbana en negro y rojo, promociones, catálogo de prueba y carrito. Los pedidos están desactivados en la demo.","Urban Japanese identity in black and red, promotions, sample catalog and cart. Ordering is disabled in the demo.","Identité japonaise urbaine en noir et rouge, promotions, catalogue de test et panier. Les commandes sont désactivées dans la démo."],"short":["Sushi","Sushi","Sushi"],"key":"categorySushi","height":593},{"name":"Casa Loma","img":"img/casa-loma.webp","url":"demos/casa-loma.html","kind":["GASTRONOMÍA / CONCEPTO","GASTRONOMY / CONCEPT","GASTRONOMIE / CONCEPT"],"desc":["Una experiencia gastronómica de estética editorial.","An editorial-style dining experience.","Une expérience gastronomique au style éditorial."],"short":["Gastronomía","Gastronomy","Gastronomie"],"key":"categoryFood","height":720,"concept":true},{"name":"Ruta Centro","img":"img/ruta-centro.webp","url":"demos/ruta-centro.html","kind":["TURISMO / CONCEPTO","TRAVEL / CONCEPT","TOURISME / CONCEPT"],"desc":["Un viaje visual por los paisajes de México.","A visual journey through Mexico's landscapes.","Un voyage visuel à travers les paysages du Mexique."],"short":["Turismo","Travel","Tourisme"],"key":"categoryTravel","height":720,"concept":true},{"name":"Patios","img":"img/patios.webp","url":"demos/patios.html","kind":["ARQUITECTURA / CONCEPTO","ARCHITECTURE / CONCEPT","ARCHITECTURE / CONCEPT"],"desc":["Diseño editorial inspirado en la luz y la arquitectura.","Editorial design inspired by light and architecture.","Un design éditorial inspiré de la lumière et de l'architecture."],"short":["Arquitectura","Architecture","Architecture"],"key":"categoryArch","height":720,"concept":true}];
+const projects=[{"name":"Mireka Café","img":"img/project-mireka.webp","url":"https://ivterck1.github.io/MirekaCafe/","kind":["CAFETERÍA / DEMOSTRACIÓN","COFFEE SHOP / DEMO","CAFÉ / DÉMONSTRATION"],"desc":["Una identidad editorial cálida con menú por categorías, especialidades y carrito para preparar pedidos por WhatsApp.","A warm editorial identity with menu categories, specialties and a cart for WhatsApp orders.","Une identité éditoriale chaleureuse, avec menu par catégories, spécialités et panier pour préparer les commandes WhatsApp."],"short":["Cafetería","Coffee shop","Café"],"key":"categoryCafe","height":649,"mobileImg":"img/project-mireka-mobile.webp"},{"name":"El Cangrejo Cevichero","img":"img/project-cangrejo.webp","url":"https://ivterck1.github.io/LandingPedidosEnLinea/","kind":["MARISCOS / DEMOSTRACIÓN","SEAFOOD / DEMO","FRUITS DE MER / DÉMONSTRATION"],"desc":["Diseño gastronómico de alto contraste, menú digital, selección de productos y flujo de pedidos por WhatsApp.","High-contrast restaurant design, digital menu, product selection and WhatsApp order flow.","Design gastronomique contrasté, menu numérique, sélection de produits et parcours de commande WhatsApp."],"short":["Mariscos","Seafood","Fruits de mer"],"key":"categorySeafood","height":593,"mobileImg":"img/project-cangrejo-mobile.webp"},{"name":"SUSHI NGADA","img":"img/project-sushi.webp","url":"https://ivterck1.github.io/Sushingada/","kind":["SUSHI / DEMOSTRACIÓN","SUSHI / DEMO","SUSHI / DÉMONSTRATION"],"desc":["Identidad japonesa urbana en negro y rojo, promociones, catálogo de prueba y carrito. Los pedidos están desactivados en la demo.","Urban Japanese identity in black and red, promotions, sample catalog and cart. Ordering is disabled in the demo.","Identité japonaise urbaine en noir et rouge, promotions, catalogue de test et panier. Les commandes sont désactivées dans la démo."],"short":["Sushi","Sushi","Sushi"],"key":"categorySushi","height":593,"mobileImg":"img/project-sushi-mobile.webp"},{"name":"Casa Loma","img":"img/casa-loma.webp","url":"demos/casa-loma.html","kind":["GASTRONOMÍA / CONCEPTO","GASTRONOMY / CONCEPT","GASTRONOMIE / CONCEPT"],"desc":["Una experiencia gastronómica de estética editorial.","An editorial-style dining experience.","Une expérience gastronomique au style éditorial."],"short":["Gastronomía","Gastronomy","Gastronomie"],"key":"categoryFood","height":720,"concept":true},{"name":"Ruta Centro","img":"img/ruta-centro.webp","url":"demos/ruta-centro.html","kind":["TURISMO / CONCEPTO","TRAVEL / CONCEPT","TOURISME / CONCEPT"],"desc":["Un viaje visual por los paisajes de México.","A visual journey through Mexico's landscapes.","Un voyage visuel à travers les paysages du Mexique."],"short":["Turismo","Travel","Tourisme"],"key":"categoryTravel","height":720,"concept":true},{"name":"Patios","img":"img/patios.webp","url":"demos/patios.html","kind":["ARQUITECTURA / CONCEPTO","ARCHITECTURE / CONCEPT","ARCHITECTURE / CONCEPT"],"desc":["Diseño editorial inspirado en la luz y la arquitectura.","Editorial design inspired by light and architecture.","Un design éditorial inspiré de la lumière et de l'architecture."],"short":["Arquitectura","Architecture","Architecture"],"key":"categoryArch","height":720,"concept":true}];
 const messages={
 es:{general:"Hola, HANT CORP. Me interesa conocer sus servicios creativos.",web:"Hola, HANT CORP. Quiero información sobre la landing page Essential desde $2,500 MXN.",signature:"Hola, HANT CORP. Quiero cotizar un proyecto Signature.",experience:"Hola, HANT CORP. Quiero cotizar una experiencia web personalizada.",song:"Hola, HANT SOUND. Me interesa una canción personalizada desde $50 MXN.",cover:"Hola, HANT SOUND. Me interesa una canción con portada desde $75 MXN.",motion:"Hola, HANT SOUND. Me interesa una canción con portada y video loop desde $300 MXN."},
 en:{general:"Hello HANT CORP, I would like information about your creative services.",web:"Hello HANT CORP, I am interested in the Essential landing page from $2,500 MXN.",signature:"Hello HANT CORP, I would like a quote for a Signature project.",experience:"Hello HANT CORP, I would like a quote for a custom web experience.",song:"Hello HANT SOUND, I would like a personalized song from $50 MXN.",cover:"Hello HANT SOUND, I would like a song with custom cover from $75 MXN.",motion:"Hello HANT SOUND, I would like a song, cover and video loop from $300 MXN."},
 fr:{general:"Bonjour HANT CORP, je souhaite découvrir vos services créatifs.",web:"Bonjour HANT CORP, je souhaite une landing page Essential à partir de 2 500 $ MXN.",signature:"Bonjour HANT CORP, je souhaite un devis pour un projet Signature.",experience:"Bonjour HANT CORP, je souhaite un devis pour une expérience web sur mesure.",song:"Bonjour HANT SOUND, je souhaite une chanson personnalisée à partir de 50 $ MXN.",cover:"Bonjour HANT SOUND, je souhaite une chanson avec pochette à partir de 75 $ MXN.",motion:"Bonjour HANT SOUND, je souhaite une chanson avec pochette et vidéo en boucle à partir de 300 $ MXN."}
 };
 let lang="es", currentProject=0, currentTrack=0;
+const deviceMedia=matchMedia("(max-width: 767px)");
+let currentDevice=deviceMedia.matches?"mobile":"desktop",deviceChosen=false;
+const deviceCopy={
+ es:{label:"Vista del proyecto",desktop:"Vista de escritorio de ",mobile:"Vista móvil de "},
+ en:{label:"Project view",desktop:"Desktop preview of ",mobile:"Mobile preview of "},
+ fr:{label:"Vue du projet",desktop:"Vue ordinateur de ",mobile:"Vue mobile de "}
+};
 const tracks=[{"title":"Come a Little Closer – Baila Conmigo","slug":"come-a-little-closer","duration":"2:55","cover":"img/come-a-little-closer-cover.webp"},{"title":"Qué bonito coincidir","slug":"que-bonito-coincidir","duration":"2:56","cover":"img/que-bonito-coincidir-cover.webp"},{"title":"Qué tiene diciembre (Remix)","slug":"que-tiene-diciembre-remix","duration":"3:29","cover":"img/que-tiene-diciembre-remix-cover.webp"},{"title":"Siete años","slug":"siete-anos","duration":"3:30","cover":null},{"title":"Qué rápido pasó","slug":"que-rapido-paso","duration":"2:55","cover":"img/que-rapido-paso-cover.webp"},{"title":"Volver al mar","slug":"volver-al-mar","duration":"2:55","cover":"img/volver-al-mar-cover.webp"},{"title":"Quédate este invierno","slug":"quedate-este-invierno","duration":"3:25","cover":"img/quedate-este-invierno-cover.webp"},{"title":"Éramos invencibles","slug":"eramos-invencibles","duration":"2:56","cover":"img/eramos-invencibles-cover.webp"}];
 
 const musicCopy={
@@ -36,21 +43,37 @@ function refreshTrackText(){
 }
 
 function selectProject(i,announce=true){
- const p=projects[i]; if(!p)return; const changed=currentProject!==i; currentProject=i;
- const n={es:0,en:1,fr:2}[lang],preview=$("#project-preview"),frame=$("#project-frame");
- preview.alt={es:"Vista de la página ",en:"Preview of ",fr:"Aperçu de "}[lang]+p.name;
+ const p=projects[i];if(!p)return;
+ const changed=currentProject!==i;currentProject=i;
+ const n={es:0,en:1,fr:2}[lang],preview=$("#project-preview"),frame=$("#project-frame"),wrap=$("#preview-wrap");
+ const isMobile=currentDevice==="mobile",copy=deviceCopy[lang];
+ wrap.classList.toggle("is-mobile",isMobile);
+ $("#device-switch").setAttribute("aria-label",copy.label);
+ $$("[data-device]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.device===currentDevice)));
+ preview.alt=copy[currentDevice]+p.name;
  preview.hidden=Boolean(p.concept);frame.hidden=!p.concept;
  if(p.concept){
-   frame.title=p.name+" — "+p.kind[n];
+   frame.title=copy[currentDevice]+p.name;
    if(frame.getAttribute("src")!==p.url)frame.src=p.url;
  }else{
    if(frame.hasAttribute("src"))frame.removeAttribute("src");
-   if(preview.getAttribute("src")!==p.img)preview.src=p.img;
-   preview.height=p.height;
+   const image=isMobile?p.mobileImg:p.img;
+   if(preview.getAttribute("src")!==image)preview.src=image;
+   preview.width=isMobile?376:1200;preview.height=isMobile?813:p.height;
  }
- $("#project-image-link").setAttribute("aria-label",{es:"Abrir demostración de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[lang]+p.name); $("#project-image-link").href=p.url; $("#project-link").href=p.url; $("#project-name").textContent=p.name; $("#project-kind").textContent=p.kind[n]; $("#project-desc").textContent=p.desc[n];
- $$(".work-option").forEach((el,j)=>{el.classList.toggle("active",j===i);el.setAttribute("aria-pressed",String(j===i));});
- if(announce){$("#project-announcement").textContent=p.name+" - "+p.kind[n]; if(changed)scanProject()}
+ $("#project-image-link").setAttribute("aria-label",{es:"Abrir demostración de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[lang]+p.name);
+ $("#project-image-link").href=p.url;$("#project-link").href=p.url;$("#project-name").textContent=p.name;$("#project-kind").textContent=p.kind[n];$("#project-desc").textContent=p.desc[n];
+ $$(".work-option").forEach((el,j)=>{el.classList.toggle("active",j===i);el.setAttribute("aria-pressed",String(j===i))});
+ fitPreview();
+ if(announce){$("#project-announcement").textContent=p.name+" - "+p.kind[n];if(changed)scanProject()}
+}
+function selectDevice(mode,userAction=true){
+ if(!["desktop","mobile"].includes(mode))return;
+ if(userAction)deviceChosen=true;
+ if(mode===currentDevice)return;
+ currentDevice=mode;selectProject(currentProject,false);
+ $("#project-announcement").textContent=deviceCopy[lang][mode]+projects[currentProject].name;
+ if(userAction)scanProject();
 }
 function setLanguage(l){
  if(!["es","en","fr"].includes(l))return;lang=l;document.documentElement.lang=l;
@@ -64,11 +87,15 @@ function setLanguage(l){
 }
 $$("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.lang)));
 $$("[data-project]").forEach(b=>b.addEventListener("click",()=>selectProject(Number(b.dataset.project))));
+$$("[data-device]").forEach(b=>b.addEventListener("click",()=>selectDevice(b.dataset.device)));
+const syncDevice=()=>{if(!deviceChosen)selectDevice(deviceMedia.matches?"mobile":"desktop",false)};
+if(deviceMedia.addEventListener)deviceMedia.addEventListener("change",syncDevice);
+else if(deviceMedia.addListener)deviceMedia.addListener(syncDevice);
 try{setLanguage(localStorage.getItem("hant-language")||"es")}catch{setLanguage("es")}
 // A full-height mobile navigation with accessible open/close state.
 const menu=$(".menu-toggle"),nav=$("#nav"),menuHeader=$(".header");
 const menuMedia=matchMedia("(max-width: 767px)");
-const menuBackground=$$("main,footer,.floating-wa,.skip");
+const menuBackground=$$("main,footer,.floating-wa,.skip,.mini-player");
 const menuLabels={
  es:{open:"Abrir menú",close:"Cerrar menú",navigation:"Navegación"},
  en:{open:"Open menu",close:"Close menu",navigation:"Navigation"},
@@ -144,6 +171,59 @@ videoDialog.addEventListener("close",()=>{video.pause();video.removeAttribute("s
 video.addEventListener("play",()=>audio.pause());
 video.addEventListener("error",()=>{if(videoDialog.open)$("#video-error").textContent={es:"No se pudo reproducir el video.",en:"Unable to play the video.",fr:"Impossible de lire la vidéo."}[lang]});
 window.addEventListener("pagehide",()=>{audio.pause();video.pause()});
+// Compact now-playing controls. This uses the existing audio element, not a second player.
+const mini=$("#mini-player"),miniPlay=$("#mini-play"),miniClose=$("#mini-close"),miniArt=$("#mini-cover"),miniFallback=$("#mini-cover-fallback");
+const miniLabels={
+ es:{region:"Reproductor de música",close:"Cerrar y pausar reproductor",returnTo:"Ir al reproductor: "},
+ en:{region:"Music player",close:"Close and pause player",returnTo:"Go to player: "},
+ fr:{region:"Lecteur de musique",close:"Fermer et mettre en pause",returnTo:"Aller au lecteur : "}
+};
+let miniEngaged=false,playerVisible=false;
+function updateMiniProgress(){
+ const progress=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
+ mini.style.setProperty("--mini-progress",String(progress));
+}
+function updateMini(){
+ const track=tracks[currentTrack],playing=!audio.paused&&!audio.ended,labels=miniLabels[lang]||miniLabels.es;
+ mini.setAttribute("aria-label",labels.region);
+ $("#mini-title").textContent=track.title;$("#mini-title").title=track.title;
+ $("#mini-track-link").setAttribute("aria-label",labels.returnTo+track.title);
+ miniArt.hidden=!track.cover;miniFallback.hidden=!!track.cover;
+ if(track.cover&&miniArt.getAttribute("src")!==track.cover)miniArt.src=track.cover;
+ miniPlay.classList.toggle("playing",playing);
+ miniPlay.setAttribute("aria-label",(playing?musicCopy[lang].pause:musicCopy[lang].play)+" "+track.title);
+ miniPlay.title=miniPlay.getAttribute("aria-label");
+ miniClose.setAttribute("aria-label",labels.close);miniClose.title=labels.close;
+ updateMiniProgress();
+ mini.hidden=!miniEngaged||playerVisible||videoDialog.open;
+}
+function observePlayer(){
+ const r=audio.getBoundingClientRect();
+ playerVisible=r.bottom>75&&r.top<window.innerHeight-25;
+ updateMini();
+}
+audio.addEventListener("play",()=>{miniEngaged=true;observePlayer()});
+["playing","pause","ended","durationchange","loadedmetadata","emptied"].forEach(event=>audio.addEventListener(event,updateMini));
+audio.addEventListener("timeupdate",updateMiniProgress);
+audio.addEventListener("error",()=>{miniEngaged=false;updateMini()});
+miniPlay.addEventListener("click",()=>{if(audio.paused||audio.ended)playSelectedTrack();else audio.pause()});
+miniClose.addEventListener("click",()=>{miniEngaged=false;audio.pause();updateMini()});
+video.addEventListener("play",()=>{miniEngaged=false;updateMini()});
+videoOpen.addEventListener("click",updateMini);
+videoDialog.addEventListener("close",updateMini);
+document.addEventListener("hant:language",updateMini);
+if("IntersectionObserver" in window){
+ const audioObserver=new IntersectionObserver(entries=>{
+  playerVisible=entries[0].isIntersecting&&entries[0].intersectionRatio>.05;updateMini()
+ },{threshold:[0,.05,.15],rootMargin:"-75px 0px -25px 0px"});
+ audioObserver.observe(audio);
+}else{
+ let miniFrame=0;
+ const queueMini=()=>{if(!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=0;observePlayer()})};
+ window.addEventListener("scroll",queueMini,{passive:true});window.addEventListener("resize",queueMini,{passive:true});
+}
+observePlayer();
+
 // Decorative scrolling companion. Only one ship; it travels from the
 // hero to the right edge and pitches up/down with natural scroll direction.
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
@@ -198,10 +278,11 @@ document.addEventListener("hant:language",queueCompanion);
 if(reduce.addEventListener)reduce.addEventListener("change",queueCompanion);
 updateCompanion();
 if(document.fonts?.ready)document.fonts.ready.then(queueCompanion);
-const previewWrap=$("#preview-wrap");
-const fitPreview=()=>previewWrap.style.setProperty("--preview-scale",previewWrap.clientWidth/1200);
+function fitPreview(){
+ const device=$("#preview-device");if(device)device.style.setProperty("--preview-scale",device.clientWidth/(currentDevice==="mobile"?390:1200));
+}
 fitPreview();
-if("ResizeObserver"in window)new ResizeObserver(fitPreview).observe(previewWrap);
+if("ResizeObserver"in window)new ResizeObserver(fitPreview).observe($("#preview-device"));
 else window.addEventListener("resize",fitPreview);
 // Motion system: each element animates once when it enters the viewport.
 // Content remains visible by default, even with JavaScript or motion disabled.

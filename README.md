@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.8
+# HANT CORP / Pulso 99 — borrador 0.9
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -26,8 +26,11 @@ Menú de pantalla completa con transición descendente, tipografía editorial, a
 ## Efectos de sección
 Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página. Fondo de estrellas 3D proyectadas sobre un solo canvas: movimiento suave, estelas y aceleración según el desplazamiento; 30 FPS aproximados y densidad reducida en móviles. El botón del pie permite pausar el movimiento, la preferencia del sistema de movimiento reducido mantiene las estrellas estáticas y la animación se detiene cuando la pestaña está oculta.
 
+## Portafolio
+Selector de escritorio y móvil para los seis proyectos. Los tres sitios de prueba usan capturas reales WebP de sus vistas móviles; los conceptos locales ajustan el viewport del iframe a 390 px. El modo inicial sigue el ancho de pantalla y la selección manual se conserva al cambiar de proyecto.
+
 ## Música
-Catálogo de ocho canciones completas de ivterck con una lista de reproducción y un único reproductor. Cada pista se carga solo al solicitarla. Se conservan las portadas incluidas en los MP3; Siete años utiliza una ficha tipográfica porque el M4A no incluye portada y se convirtió a MP3 por compatibilidad. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.
+Catálogo de ocho canciones completas de ivterck con una lista de reproducción y un único reproductor. Cada pista se carga solo al solicitarla. Un minirreproductor sincronizado con el mismo audio aparece fuera de la vista del reproductor principal, permite pausar/reanudar y regresar al catálogo; cerrarlo pausa la reproducción. No se superpone al menú móvil ni al videoclip. Se conservan las portadas incluidas en los MP3; Siete años utiliza una ficha tipográfica porque el M4A no incluye portada y se convirtió a MP3 por compatibilidad. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.
 
 ## Antes de producción
 - Confirmar dominio y hosting; el repositorio GitHub y Pages ya están configurados para pruebas.
