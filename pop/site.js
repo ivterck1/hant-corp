@@ -141,10 +141,16 @@ const miniLabels={
  en:{region:"Music player",close:"Close and pause player",returnTo:"Go to player: "},
  fr:{region:"Lecteur de musique",close:"Fermer et mettre en pause",returnTo:"Aller au lecteur : "}
 };
-let miniEngaged=false,playerVisible=false;
+// The dock uses a single fixed container and no entrance/exit transform.
+// Hysteresis avoids repeated visibility changes near the main audio player.
+let miniEngaged=false,playerVisible=false,visibilityTimer=0,lastCandidate=null;
 function updateMiniProgress(){
  const progress=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
  mini.style.setProperty("--mini-progress",String(progress));
+}
+function applyMiniVisibility(){
+ const hidden=!miniEngaged||playerVisible||videoDialog.open;
+ if(mini.hidden!==hidden)mini.hidden=hidden;
 }
 function updateMini(){
  const track=tracks[currentTrack],playing=!audio.paused&&!audio.ended,labels=miniLabels[lang]||miniLabels.es;
@@ -158,14 +164,39 @@ function updateMini(){
  miniPlay.title=miniPlay.getAttribute("aria-label");
  miniClose.setAttribute("aria-label",labels.close);miniClose.title=labels.close;
  updateMiniProgress();
- mini.hidden=!miniEngaged||playerVisible||videoDialog.open;
+ applyMiniVisibility();
 }
-function observePlayer(){
- const r=audio.getBoundingClientRect();
- playerVisible=r.bottom>75&&r.top<window.innerHeight-25;
- updateMini();
+function mainPlayerRatio(){
+ const r=audio.getBoundingClientRect(),header=$(".header").getBoundingClientRect();
+ // A constant lower exclusion prevents the dock itself changing eligibility.
+ const top=Math.max(0,header.bottom)+5;
+ const bottom=Math.max(top,window.innerHeight-90);
+ return r.height>0?Math.max(0,Math.min(r.bottom,bottom)-Math.max(r.top,top))/r.height:0;
 }
-audio.addEventListener("play",()=>{miniEngaged=true;observePlayer()});
+function candidateVisibility(){
+ const ratio=mainPlayerRatio();
+ // Hide the mini only when the regular controls are largely in view.
+ // Restore it only once those controls are virtually offscreen.
+ return playerVisible?ratio>.12:ratio>=.75;
+}
+function observePlayer(immediate=false){
+ const candidate=candidateVisibility();
+ if(immediate){
+  clearTimeout(visibilityTimer);visibilityTimer=0;lastCandidate=null;
+  playerVisible=mainPlayerRatio()>=.5;
+  applyMiniVisibility();return;
+ }
+ if(candidate===playerVisible){
+  clearTimeout(visibilityTimer);visibilityTimer=0;lastCandidate=null;return;
+ }
+ if(visibilityTimer&&lastCandidate===candidate)return;
+ clearTimeout(visibilityTimer);lastCandidate=candidate;
+ visibilityTimer=setTimeout(()=>{
+  visibilityTimer=0;lastCandidate=null;
+  if(candidateVisibility()===candidate){playerVisible=candidate;applyMiniVisibility()}
+ },180);
+}
+audio.addEventListener("play",()=>{const wasEngaged=miniEngaged;miniEngaged=true;if(!wasEngaged)observePlayer(true);updateMini()});
 ["playing","pause","ended","durationchange","loadedmetadata","emptied"].forEach(event=>audio.addEventListener(event,updateMini));
 audio.addEventListener("timeupdate",updateMiniProgress);
 audio.addEventListener("error",()=>{miniEngaged=false;updateMini()});
@@ -176,16 +207,15 @@ videoOpen.addEventListener("click",updateMini);
 videoDialog.addEventListener("close",updateMini);
 document.addEventListener("hant:language",updateMini);
 if("IntersectionObserver" in window){
- const audioObserver=new IntersectionObserver(entries=>{
-  playerVisible=entries[0].isIntersecting&&entries[0].intersectionRatio>.05;updateMini()
- },{threshold:[0,.05,.15],rootMargin:"-75px 0px -25px 0px"});
+ const audioObserver=new IntersectionObserver(()=>observePlayer(),{threshold:[0,.12,.5,.75,1],rootMargin:"-75px 0px -90px 0px"});
  audioObserver.observe(audio);
 }else{
  let miniFrame=0;
- const queueMini=()=>{if(!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=0;observePlayer()})};
- window.addEventListener("scroll",queueMini,{passive:true});window.addEventListener("resize",queueMini,{passive:true});
+ window.addEventListener("scroll",()=>{if(!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=0;observePlayer()})},{passive:true});
 }
-observePlayer();
+window.addEventListener("resize",()=>observePlayer(),{passive:true});
+window.visualViewport?.addEventListener("resize",()=>observePlayer(),{passive:true});
+observePlayer(true);updateMini();
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 if("IntersectionObserver"in window&&!reduce.matches){

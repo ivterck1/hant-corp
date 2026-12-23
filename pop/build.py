@@ -24,6 +24,8 @@ src=src[:src.index('function fitPreview()')]+src[src.index('if("IntersectionObse
 src=src.replace('   if(el.dataset.fx==="showcase")scanProject();\n','')
 # Update descriptive alternative text while preserving the live language switch.
 src=src.replace('selectProject(currentProject,false);\n refreshTrackText();',' $$("[data-demo-project]").forEach(a=>{const p=projects[Number(a.dataset.demoProject)];if(p)a.setAttribute("aria-label",({es:"Abrir demo de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[l])+p.name+({es:" (nueva pestaña)",en:" (new tab)",fr:" (nouvel onglet)"}[l]));});\n const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;\n refreshTrackText();')
+# POP-only stable dock controller: no shared root behavior changes.
+src=src[:src.index('let miniEngaged=')]+(out/'mini-controls.js').read_text()+src[src.index('const reduce=matchMedia'):]
 # Keep the existing dataLayer event contract for direct demo links.
 src+='''
 // Direct portfolio demo links. Only a local analytics event; no transmission.
@@ -56,10 +58,10 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
  for script in head.xpath('./script[@src]'):
   s=script.get('src')
-  if s.startswith('../js/site.js'):script.set('src','site.js?v=2')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=3')
   if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
  # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
- etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=2')
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=3')
  etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
  etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
  for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):
@@ -118,6 +120,14 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   for attr in ['aria-pressed','type']:card.attrib.pop(attr,None)
  announce=page.get_element_by_id('project-announcement')
  announce.getparent().remove(announce)
+ # One bottom dock keeps the miniplayer and the WhatsApp button on the same
+ # baseline throughout mobile scroll and browser toolbar changes.
+ mini=page.get_element_by_id('mini-player')
+ wa=page.xpath('//a[contains(concat(" ",normalize-space(@class)," ")," floating-wa ")]')[0]
+ body=mini.getparent()
+ dock=etree.Element('div',attrib={'class':'pop-bottom-dock'})
+ body.insert(body.index(wa),dock)
+ dock.append(mini);dock.append(wa)
  # Add direct compare link just to footer; no changes to the original root.
  footer=page.xpath('//div[@class="footer-links"]')[0]
  a=etree.SubElement(footer,'a',href='../'+('' if lang=='es' else filename));a.append(tx('popVariant'))

@@ -266,3 +266,33 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
 /* Portfolio covers act as direct links; no selected card or duplicate preview. */
 .project-group-options a.work-option:hover,.project-group-options a.work-option:focus-visible{background:var(--yellow);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .project-group-options a.work-option:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+/* Remove the inherited third, empty grid row from the old portfolio selector. */
+#proyectos .work-layout,#proyectos .work-selector{grid-template-rows:auto;grid-auto-rows:auto;align-content:start;align-items:start}
+#proyectos .work-selector{grid-template-rows:repeat(2,auto)}
+/* The music player and WhatsApp now share a single immovable bottom dock. */
+.pop-bottom-dock{position:fixed;inset-inline:19px;bottom:max(19px,env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;isolation:isolate}
+.pop-bottom-dock>.mini-player,.pop-bottom-dock>.floating-wa{position:relative;inset:auto;z-index:auto;transform:none;animation:none;transition:none;pointer-events:auto}
+.pop-bottom-dock>.mini-player{flex:0 1 366px;min-width:0;width:auto;max-width:366px}
+.pop-bottom-dock>.mini-player[hidden]{display:none!important}
+.pop-bottom-dock>.floating-wa{margin-inline-start:auto;flex:0 0 auto;min-height:50px}
+.pop-bottom-dock>.floating-wa:hover{transform:none}
+body.menu-open .pop-bottom-dock,body:has(dialog[open]) .pop-bottom-dock{visibility:hidden;pointer-events:none}
+body.menu-open .pop-bottom-dock>*,body:has(dialog[open]) .pop-bottom-dock>*{pointer-events:none}
+.footer{padding-bottom:82px}
+@media(max-width:767px){
+ .pop-bottom-dock{inset-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));gap:7px;align-items:stretch}
+ .pop-bottom-dock>.mini-player{flex:1 1 auto;width:auto;max-width:340px;min-width:0;min-height:58px;box-shadow:3px 3px 0 var(--ink);padding:6px;gap:5px}
+ .pop-bottom-dock>.floating-wa{min-height:58px;justify-content:center;padding:8px 10px;gap:6px}
+ .pop-bottom-dock .mini-track-info{min-width:0;overflow:hidden}
+ .pop-bottom-dock .mini-track-link{min-width:0}
+ .pop-bottom-dock .mini-play,.pop-bottom-dock .mini-close{touch-action:manipulation}
+ .footer.shell{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:359px){
+ .pop-bottom-dock{inset-inline:8px;gap:5px}
+ .pop-bottom-dock>.mini-player{flex:1 1 auto;min-width:0}
+ .pop-bottom-dock .mini-track-link>img,.pop-bottom-dock .mini-cover-fallback{width:25px;height:25px}
+ .pop-bottom-dock .mini-play{width:34px}
+ .pop-bottom-dock .mini-close{width:22px}
+ .pop-bottom-dock>.floating-wa{padding-inline:7px;font-size:11px}
+}
