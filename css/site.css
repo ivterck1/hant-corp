@@ -21,3 +21,26 @@
 @keyframes float-mobile{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(-8px,-13px) rotate(1deg)}}
 @media(max-width:767px){.wordmark{font-size:clamp(82px,29vw,160px)}}
 @media(max-width:350px){.wordmark{font-size:28vw}}
+
+/* HANT SOUND · full-length track and on-demand music video */
+.video-preview{display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 9px;text-align:left;background:#151217;border:1px solid var(--line);color:var(--fg);transition:border-color .2s,background .2s}
+.video-preview:hover{border-color:var(--pink);background:#21131c}
+.video-preview>img{width:70px;height:84px;object-fit:cover;flex-shrink:0}
+.video-preview>span:nth-child(2){flex:1;min-width:0}
+.video-preview strong,.video-preview small{display:block}
+.video-preview strong{font-size:17px}
+.video-preview small{color:var(--muted);font-size:13px;margin-top:3px}
+.video-play{display:grid;place-items:center;color:var(--pink);width:40px;height:40px;border:1px solid var(--pink);border-radius:50%;flex-shrink:0;padding-left:2px}
+.music-video-dialog{background:var(--bg);color:var(--fg);width:min(570px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--pink);padding:17px;overflow:auto;box-shadow:0 0 90px #ff087f15}
+.music-video-dialog::backdrop{background:#000e}
+.music-video-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.music-video-head h2{font-size:clamp(19px,4.7vw,28px);line-height:1.12}
+.music-video-head .button{flex-shrink:0;min-height:38px;padding:9px 12px}
+.music-video-dialog video{display:block;width:auto;max-width:100%;height:auto;max-height:72dvh;margin-inline:auto;aspect-ratio:480/638;object-fit:contain;background:#000}
+#video-error:empty,#audio-status:empty{display:none}
+@media(max-width:767px){.video-preview>img{width:58px;height:70px}.video-preview strong{font-size:15px}.music-video-dialog{padding:12px}.music-video-dialog video{max-height:68dvh}}
+
+/* Screenshots of our own test projects, without embedding external runtime */
+.work-image>img{object-fit:contain;background:#0b0b0c}
+.work-option img{object-fit:cover}
+.work-option strong{overflow-wrap:anywhere}
