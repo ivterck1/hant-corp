@@ -37,6 +37,7 @@ document.addEventListener("click",e=>{
 '''
 # Add optional screen work carousel: visual previews only, no external navigations.
 src+=(out/'hero-preview.js').read_text()
+src+=(out/'vinyl.js').read_text()
 (out/'site.js').write_text(src)
 seo=(root/'js/seo.js').read_text().replace('https://ivterck1.github.io/hant-corp/','https://ivterck1.github.io/hant-corp/pop/').replace('Nave espacial retro de HANT CORP','Diseño web de HANT CORP en laptop y celular').replace('HANT CORP retro spaceship','HANT CORP web design on laptop and phone').replace('Vaisseau spatial rétro de HANT CORP','Design web HANT CORP sur ordinateur et téléphone')
 (out/'seo.js').write_text(seo)
@@ -58,10 +59,10 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
  for script in head.xpath('./script[@src]'):
   s=script.get('src')
-  if s.startswith('../js/site.js'):script.set('src','site.js?v=4')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=6')
   if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
  # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
- etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=5')
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=6')
  etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
  etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
  for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):
@@ -104,6 +105,17 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
  pause.text={'es':'Pausar','en':'Pause','fr':'Pause'}[lang]
  name=etree.SubElement(controls,'span',attrib={'id':'pop-preview-name','aria-live':'off'})
  name.text='HANT CORP'
+ # POP-only record sleeve and independent rotating disc. Preserve the
+ # original image element, fallback, caption and all playback bindings.
+ cover=page.xpath('//div[@class="cover-wrap"]')[0]
+ cover_img=page.get_element_by_id('track-cover')
+ cover_fallback=page.get_element_by_id('track-cover-fallback')
+ record_layout=etree.Element('div',attrib={'class':'pop-record-layout'})
+ cover.insert(0,record_layout)
+ vinyl=etree.SubElement(record_layout,'div',attrib={'class':'pop-vinyl','aria-hidden':'true'})
+ etree.SubElement(vinyl,'div',attrib={'class':'pop-vinyl-disc'})
+ record_layout.append(cover_img)
+ record_layout.append(cover_fallback)
  # Direct links on each miniatura; no secondary preview or desktop/mobile switch.
  work=page.xpath('//div[@class="work-layout"]')[0]
  feature=work.xpath('./article[@class="work-feature"]')[0]

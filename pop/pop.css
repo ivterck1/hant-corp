@@ -96,21 +96,52 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
 #sound .section-kicker,#sound .section-note,#sound .fine,#sound .music-console h3,#sound .quote-inline-link{color:white}
 #sound .section-head h2{max-width:800px}
 .sound-stage{background:transparent;border:1px solid #ffffff80;padding:clamp(17px,2vw,27px);grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr);gap:24px;box-shadow:none}
-.cover-wrap{align-self:start;position:relative;padding-right:15%}
-.cover-wrap:before{content:"";position:absolute;right:0;top:5%;width:69%;aspect-ratio:1;z-index:-1;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 1px,#242424 1.5px 3px,#101010 3.5px 5px);border:2px solid #181818;box-shadow:0 4px 16px #0004}
-.cover-wrap:after{content:"";position:absolute;right:27%;top:31%;width:15%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fdfbf4 0 7%,#f0392d 8% 62%,#111 63%);z-index:-1}
-.sound-stage.music-playing .cover-wrap:before{animation:record-rotate 3s linear infinite}
+/* POP record sleeve: a square cover in front of a half-slid-out vinyl.
+   The record's independently rotating texture, label and surface marks make
+   the actual 33 1/3 RPM rotation legible, even when partly concealed. */
+.cover-wrap{align-self:start;position:relative;padding-right:0;min-width:0}
+.pop-record-layout{--sleeve-width:72%;--vinyl-size:70%;position:relative;isolation:isolate;width:100%;aspect-ratio:100/72}
+.pop-record-layout #track-cover,.pop-record-layout #track-cover-fallback{
+ position:relative;z-index:2;width:var(--sleeve-width);height:100%;max-width:none;max-height:none;
+ aspect-ratio:1;object-fit:cover;border:1px solid #ffffff80;box-shadow:4px 7px 0 #0d2768
+}
+.pop-record-layout #track-cover-fallback{background:var(--red);color:white}
+.pop-record-layout #track-cover-fallback>strong{font-size:clamp(21px,4vw,48px)}
+.pop-vinyl{position:absolute;z-index:1;right:0;top:50%;width:var(--vinyl-size);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;box-shadow:3px 5px 13px #07175f80;overflow:hidden;background:#101013;pointer-events:none}
+.pop-vinyl-disc{
+ position:absolute;inset:0;border-radius:50%;border:1px solid #515159;
+ background:
+  radial-gradient(circle,transparent 0 23%,#111 23.5% 25%,transparent 25.5% 29%,#38383b80 29.5% 30%,transparent 30.5% 46%,#050507 46.5% 47%,transparent 47.5%),
+  conic-gradient(from 16deg,transparent 0deg,#ffffff35 24deg,#ffffff06 42deg,transparent 70deg,transparent 140deg,#ffffff24 163deg,transparent 198deg,transparent 270deg,#ffffff19 291deg,transparent 322deg,transparent 360deg),
+  repeating-radial-gradient(circle,#121216 0 1px,#303034 1.1px 1.65px,#18181a 1.8px 2.8px);
+ animation:record-rotate 1.8s linear infinite;animation-play-state:paused
+}
+/* A visible asymmetrical colored label and a subtle pale registration mark
+   make the rotation readable instead of a perfectly symmetric black disc. */
+.pop-vinyl-disc::before{
+ content:"";position:absolute;inset:35%;border:2px solid #171717;border-radius:50%;
+ background:
+  radial-gradient(circle,#151515 0 4%,#fdfbf4 4.5% 7%,transparent 7.5%),
+  conic-gradient(from 24deg,#ffdf33 0 55deg,#c62819 55deg 190deg,#fdfbf4 190deg 240deg,#ffdf33 240deg);
+ box-shadow:inset 0 0 0 5px #1112
+}
+.pop-vinyl-disc::after{
+ content:"";position:absolute;inset:7%;border-radius:50%;
+ background:conic-gradient(from 36deg,#ffffff60 0deg 1deg,transparent 2deg 94deg,#ffffff25 95deg 97deg,transparent 98deg 360deg);
+ -webkit-mask:radial-gradient(circle,transparent 0 63%,#000 63.5% 96%,transparent 97%);
+ mask:radial-gradient(circle,transparent 0 63%,#000 63.5% 96%,transparent 97%)
+}
+.pop-vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,#ffffff15 0%,transparent 38%,transparent 74%,#00000020 100%)}
+.sound-stage.vinyl-playing .pop-vinyl-disc{animation-play-state:running}
 @keyframes record-rotate{to{transform:rotate(360deg)}}
-.cover-wrap img{position:relative;z-index:1;width:100%;max-width:none;border:1px solid #ffffff80;box-shadow:4px 8px 0 #0d2768}
-.cover-wrap .cover-caption{color:white;background:var(--ink);padding:4px 7px;z-index:2}
-.track-cover-fallback{background:var(--red);color:white;position:relative;z-index:1}
+.cover-wrap .cover-caption{color:white;background:var(--ink);padding:4px 7px;z-index:2;margin-top:15px}
 .music-console h3{font-size:clamp(28px,4.1vw,53px);letter-spacing:-.02em}
 .music-console #track-detail,.track-list-head>span{color:#e0e8ff}
 .music-console audio{color-scheme:light}
 .visualizer i,.music-playing #visualizer i,.visualizer.reacting i,.visualizer.reacting i:nth-child(7n+1){background:#fff}
 .visualizer.reacting i:nth-child(4n){background:var(--yellow)}
 .sound-stage.music-playing,.sound-stage.pulse-live{box-shadow:none}
-.music-playing .cover-wrap img{box-shadow:4px 8px 0 #0d2768}
+.music-playing .cover-wrap img{box-shadow:4px 7px 0 #0d2768}
 .track-option{background:#1539c1;border-color:#ffffff80;color:white}
 .track-option:hover,.track-option.active{background:var(--paper);color:var(--ink);border-color:white}
 .track-option.active .track-duration,.track-option:hover .track-duration{color:#444}
@@ -221,7 +252,7 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
  .custom-offers article{padding:18px 0}
  .custom-offers h3{font-size:39px}
  .sound-stage{gap:20px;padding:14px;display:grid;grid-template-columns:1fr}
- .cover-wrap{max-width:310px;width:100%;margin:auto}
+ .cover-wrap{max-width:420px;width:100%;margin:auto}
  .music-console h3{font-size:35px}
  .track-option{min-height:54px}
  .music-prices{gap:0}
@@ -239,7 +270,7 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
  .floating-wa{border:1px solid var(--ink)}
 }
 @media(max-width:359px){.small-logo{font-size:18px}.pop-headline{font-size:39px}.pop-copy .hero-actions{gap:8px}.pop-copy .button{padding-inline:10px}.pop-text-link{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.pop-copy,.pop-visual:after,.sound-stage.music-playing .cover-wrap:before{animation:none}.pop-visual:after{display:none}}
+@media(prefers-reduced-motion:reduce){.pop-copy,.pop-visual:after,.pop-vinyl-disc{animation:none!important}.pop-visual:after{display:none}}
 .pop-visual{display:grid;align-items:center}
 .pop-artwork{position:relative;width:100%;aspect-ratio:4/3;isolation:isolate}
 .pop-artwork #pop-hero-art{width:100%;height:100%;object-fit:fill}
