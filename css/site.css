@@ -69,3 +69,4 @@
  .project-group-label{margin-bottom:5px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.scroll-ship{transition:none}}
+.project-group-options .work-option img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
