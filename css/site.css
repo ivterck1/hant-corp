@@ -322,3 +322,79 @@ body.menu-open .mini-player,body:has(dialog[open]) .mini-player{visibility:hidde
 .scroll-ship.warping::after{width:105%;height:3%;opacity:var(--warp-thrust,0);transform:translateY(-50%) scaleX(var(--warp-thrust,0));background:linear-gradient(90deg,transparent,#ff91c7 70%,#fff0cf)}
 .scroll-ship.parked::before,.scroll-ship.parked::after{opacity:0}
 @media(prefers-reduced-motion:reduce){.scroll-ship::before,.scroll-ship::after{display:none}}
+
+/* HANT QUOTE — compact configuration and a live, explicit estimate. */
+@media(min-width:768px){.nav{gap:clamp(12px,1.9vw,30px)}}
+@media(max-width:767px){
+ .nav>a[href="#cotizador"]{order:5;--menu-step:4}
+ .nav>a[href="#proceso"]{order:6;--menu-step:5}
+ .nav>a[href="#contacto"]{order:7;--menu-step:6}
+ .mobile-nav-convert{order:8}
+ .nav>a{min-height:clamp(48px,7.3vh,71px)}
+}
+.quote-inline-link{display:inline-flex;align-items:center;gap:9px;margin-top:20px;min-height:44px;color:var(--fg);font-weight:700;text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:5px}
+.quote-inline-link:hover{color:var(--pink)}
+.quote-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:clamp(20px,3.4vw,52px);align-items:start}
+.quote-form,.quote-summary{min-width:0}
+.quote-form fieldset{border:0;min-width:0;padding:0;margin:0}
+.quote-form [hidden],.quote-summary [hidden]{display:none!important}
+.quote-mode{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin-bottom:24px}
+.quote-mode label{position:relative;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 16px;min-height:59px;background:var(--panel);color:var(--muted);font-size:16px;font-weight:700;cursor:pointer}
+.quote-mode label+label{border-left:1px solid var(--line)}
+.quote-mode label:has(:checked){background:var(--pink);color:var(--bg)}
+.quote-mode input{position:absolute;opacity:0;width:1px;height:1px}
+.quote-mode label:focus-within{outline:2px solid var(--fg);outline-offset:-4px}
+.quote-mode-mark{font-size:20px}
+.quote-fields .quote-group{margin-bottom:20px}
+.quote-group legend,.quote-group>label{font-size:15px;font-weight:700;margin-bottom:8px;display:block}
+.quote-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quote-option{display:flex;align-items:flex-start;gap:8px;padding:13px 12px;min-height:80px;min-width:0;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.quote-option input,.quote-checks input{accent-color:var(--pink);flex:none;width:16px;height:16px;margin:3px 0 0}
+.quote-option:has(:checked),.quote-checks label:has(:checked){border-color:var(--pink);background:#21121c}
+.quote-option:focus-within,.quote-checks label:focus-within{outline:2px solid var(--pink);outline-offset:2px}
+.quote-option-copy{min-width:0}
+.quote-option strong{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.quote-option-copy>span{display:block;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.28}
+.quote-helper{font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px}
+.quote-form select,.quote-form input[type="text"],.quote-form textarea,.quote-stepper input{border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;width:100%;min-width:0;padding:10px 12px;border-radius:0;min-height:46px}
+.quote-form textarea{resize:vertical;min-height:96px}
+.quote-form select:focus-visible,.quote-form textarea:focus-visible,.quote-form input[type="text"]:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.quote-form select{padding-right:28px}
+.quote-form input::placeholder,.quote-form textarea::placeholder{color:#9c98a2}
+.quote-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.quote-checks label{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);padding:11px 10px;min-height:48px;background:var(--panel);font-size:13px;line-height:1.35;cursor:pointer}
+.quote-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.quote-rev-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);padding:12px}
+.quote-rev-row strong{font-size:14px}
+.quote-rev-row .quote-helper{margin-top:4px}
+.quote-stepper{display:grid;grid-template-columns:42px 53px 42px;flex:none;max-width:100%;border:1px solid var(--line)}
+.quote-stepper button{min-height:44px;border:0;background:var(--panel);font-size:23px;line-height:1;color:var(--fg)}
+.quote-stepper button:hover:not(:disabled){background:var(--pink);color:var(--bg)}
+.quote-stepper button:disabled{opacity:.35;cursor:default}
+.quote-stepper input{text-align:center;padding:6px 0;appearance:textfield;-moz-appearance:textfield;border-width:0 1px;font-variant-numeric:tabular-nums}
+.quote-stepper input::-webkit-inner-spin-button,.quote-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.quote-error{font-size:13px;color:#ff83bd;margin-top:8px}
+.quote-summary{position:sticky;top:96px;padding:clamp(19px,2.5vw,32px);background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--pink)}
+.quote-summary h3{font-size:clamp(27px,3vw,38px);margin-bottom:22px}
+.quote-amount{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:12px}
+.quote-amount-label{color:var(--muted);font-size:13px;font-weight:700;display:block;margin-bottom:8px}
+.quote-amount-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.quote-amount-row strong{color:var(--pink);font-family:Brand,Space,sans-serif;line-height:1;letter-spacing:-.07em;font-size:clamp(38px,4.7vw,66px);overflow-wrap:anywhere}
+.quote-amount-row strong.is-custom{font-size:clamp(27px,3.2vw,43px);letter-spacing:-.045em}
+#quote-currency{font-size:14px;font-weight:700}
+.quote-amount-extra{margin-top:9px;color:var(--fg);font-size:14px}
+.quote-breakdown{margin:0 0 14px}
+.quote-breakdown>div{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:15px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+.quote-breakdown dt{color:var(--muted)}
+.quote-breakdown dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+.quote-breakdown dd p+p{margin-top:4px}
+.quote-terms{font-size:13px;color:var(--muted);margin:12px 0 18px;line-height:1.5}
+.quote-send{width:100%;white-space:normal;justify-content:space-between;text-align:left;padding:14px!important;line-height:1.25;gap:12px}
+.quote-send[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.quote-final-note{font-size:12px;margin-top:12px}
+.quote-message-preview{border-top:1px solid var(--line);margin-top:17px;padding-top:12px}
+.quote-message-preview summary{cursor:pointer;font-size:13px;min-height:36px;color:var(--fg);font-weight:700}
+.quote-message{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px;line-height:1.55;margin-top:7px}
+@media(max-width:960px){.quote-layout{grid-template-columns:minmax(0,1.2fr) minmax(265px,1fr);gap:18px}.quote-options{grid-template-columns:1fr}.quote-option{min-height:57px;align-items:center}.quote-option-copy{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%}.quote-option-copy>span{margin:0;text-align:right}.quote-summary{padding:19px}}
+@media(max-width:767px){.hero-actions .quote-shortcut{white-space:normal}.quote-layout{grid-template-columns:1fr;gap:12px}.quote-form .quote-mode{margin-bottom:20px}.quote-mode label{font-size:14px;padding:12px;min-height:52px}.quote-form fieldset.quote-fields{margin-bottom:0}.quote-fields .quote-group{margin-bottom:18px}.quote-summary{position:static;top:auto}.quote-amount-row strong{font-size:49px}.quote-amount-row strong.is-custom{font-size:36px}.quote-summary h3{font-size:30px}.quote-checks{gap:6px}.quote-checks label{font-size:12px;min-height:52px;padding:9px;gap:7px}.quote-two{grid-template-columns:1fr;gap:0}.quote-rev-row{flex-wrap:wrap}.quote-stepper{grid-template-columns:44px 56px 44px}}
+@media(max-width:360px){.quote-checks{grid-template-columns:1fr}.quote-option-copy{flex-wrap:wrap;gap:3px}.quote-option-copy>span{text-align:left}}

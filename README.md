@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.11
+# HANT CORP / Pulso 99 — borrador 0.12
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -31,6 +31,9 @@ Selector de escritorio y móvil para los seis proyectos. Los tres sitios de prue
 
 ## Música
 Catálogo de ocho canciones completas de ivterck con una lista de reproducción y un único reproductor. Cada pista se carga solo al solicitarla. Un minirreproductor sincronizado con el mismo audio aparece fuera de la vista del reproductor principal, permite pausar/reanudar y regresar al catálogo; cerrarlo pausa la reproducción. No se superpone al menú móvil ni al videoclip. Se conservan las portadas incluidas en los MP3; Siete años utiliza una ficha tipográfica porque el M4A no incluye portada y se convirtió a MP3 por compatibilidad. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El pulso musical está sincronizado con el análisis espectral real de las ocho canciones: 24 bandas, energía y acentos graves, muestreados 20 veces por segundo. Los archivos binarios de pulse/ se cargan bajo demanda; el reloj del reproductor nativo controla el espectro de HANT SOUND, la onda del hero y las estrellas. No requiere Web Audio ni modifica la señal de audio. Puede desactivarse desde el botón Pulso musical; respeta la preferencia de movimiento reducido y se detiene al pausar, cambiar de canción, esperar datos o esconder la pestaña. El botón del footer sigue controlando el campo de estrellas independientemente. Para regenerar los datos después de añadir o editar MP3: python tools/generate-pulse.py (requiere numpy y ffmpeg).
+
+## Cotizador HANT QUOTE
+Cotizador accesible en ES/EN/FR con modalidades WEB y SOUND. Essential muestra un precio inicial desde $2,500 MXN; las funciones especiales, Signature y Experience se indican como pendientes de cotización sin inventar tarifas. La modalidad SOUND calcula el precio inicial de la canción ($50), canción con portada ($75) o canción con portada y video corto ($300), más $50 MXN por cada bloque adicional de 3 revisiones. Las 3 revisiones habituales permanecen incluidas. Incluye objetivo, características, idioma de canción, género y detalles opcionales, resumen en vivo y vista previa del mensaje. La CTA abre WhatsApp con texto preconfigurado; no cobra, envía automáticamente ni almacena datos en un servidor. Los enlaces directos existentes de WhatsApp se conservan. El selector de revisiones admite 0–99 bloques y valida cantidades inválidas.
 
 ## Antes de producción
 - Confirmar dominio y hosting; el repositorio GitHub y Pages ya están configurados para pruebas.

@@ -259,7 +259,7 @@ function startWarp(target){
 }
 document.addEventListener("click",event=>{
  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
- const link=event.target.closest?.('#nav a[href^="#"], .small-logo[href="#inicio"], .pulse-links a[href^="#"], .footer-links a[href="#inicio"]');
+ const link=event.target.closest?.('#nav a[href^="#"], .small-logo[href="#inicio"], .pulse-links a[href^="#"], .footer-links a[href="#inicio"], .quote-shortcut[href="#cotizador"]');
  if(!link)return;
  const target=document.getElementById(link.getAttribute("href").slice(1));
  startWarp(target);
