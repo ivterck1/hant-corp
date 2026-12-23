@@ -25,7 +25,7 @@ src=src.replace('   if(el.dataset.fx==="showcase")scanProject();\n','')
 # Update descriptive alternative text while preserving the live language switch.
 src=src.replace('selectProject(currentProject,false);\n refreshTrackText();',' $$("[data-demo-project]").forEach(a=>{const p=projects[Number(a.dataset.demoProject)];if(p)a.setAttribute("aria-label",({es:"Abrir demo de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[l])+p.name+({es:" (nueva pestaña)",en:" (new tab)",fr:" (nouvel onglet)"}[l]));});\n const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;\n refreshTrackText();')
 # POP-only stable dock controller: no shared root behavior changes.
-src=src[:src.index('let miniEngaged=')]+(out/'mini-controls.js').read_text()+src[src.index('const reduce=matchMedia'):]
+src=src[:src.index('let miniEngaged=')]+(out/'player.js').read_text()+(out/'mini-controls.js').read_text()+src[src.index('const reduce=matchMedia'):]
 # Keep the existing dataLayer event contract for direct demo links.
 src+='''
 // Direct portfolio demo links. Only a local analytics event; no transmission.
@@ -38,6 +38,7 @@ document.addEventListener("click",e=>{
 # Add optional screen work carousel: visual previews only, no external navigations.
 src+=(out/'hero-preview.js').read_text()
 src+=(out/'vinyl.js').read_text()
+src+=(out/'polish.js').read_text()
 (out/'site.js').write_text(src)
 seo=(root/'js/seo.js').read_text().replace('https://ivterck1.github.io/hant-corp/','https://ivterck1.github.io/hant-corp/pop/').replace('Nave espacial retro de HANT CORP','Diseño web de HANT CORP en laptop y celular').replace('HANT CORP retro spaceship','HANT CORP web design on laptop and phone').replace('Vaisseau spatial rétro de HANT CORP','Design web HANT CORP sur ordinateur et téléphone')
 (out/'seo.js').write_text(seo)
@@ -59,10 +60,10 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
  for script in head.xpath('./script[@src]'):
   s=script.get('src')
-  if s.startswith('../js/site.js'):script.set('src','site.js?v=6')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=7')
   if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
  # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
- etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=6')
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=7')
  etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
  etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
  for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):
@@ -116,6 +117,45 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
  etree.SubElement(vinyl,'div',attrib={'class':'pop-vinyl-disc'})
  record_layout.append(cover_img)
  record_layout.append(cover_fallback)
+ # Native audio remains the fallback until the custom controller initializes.
+ audio=page.get_element_by_id('audio')
+ player=etree.Element('div',attrib={'id':'pop-player','class':'pop-player','role':'group','hidden':'','aria-label':{'es':'Reproductor HANT SOUND','en':'HANT SOUND player','fr':'Lecteur HANT SOUND'}[lang]})
+ audio.getparent().insert(audio.getparent().index(audio)+1,player)
+ controls=etree.SubElement(player,'div',attrib={'class':'pop-player-transport'})
+ for ident,label in [
+ ('previous',{'es':'Canción anterior','en':'Previous track','fr':'Titre précédent'}[lang]),
+ ('play',{'es':'Reproducir','en':'Play','fr':'Écouter'}[lang]),
+ ('next',{'es':'Siguiente canción','en':'Next track','fr':'Titre suivant'}[lang])]:
+  b=etree.SubElement(controls,'button',attrib={'type':'button','id':'pop-'+ident,'class':'pop-player-button pop-'+ident,'aria-label':label,'title':label})
+  etree.SubElement(b,'span',attrib={'class':'pop-player-icon','aria-hidden':'true'})
+ progress=etree.SubElement(player,'div',attrib={'class':'pop-player-progress'})
+ etree.SubElement(progress,'span',attrib={'id':'pop-elapsed','class':'pop-player-time'}).text='0:00'
+ etree.SubElement(progress,'input',attrib={'type':'range','id':'pop-seek','min':'0','max':'1','step':'0.1','value':'0','disabled':'','aria-label':{'es':'Posición de reproducción','en':'Playback position','fr':'Position de lecture'}[lang]})
+ etree.SubElement(progress,'span',attrib={'id':'pop-duration','class':'pop-player-time'}).text='2:55'
+ vol=etree.SubElement(player,'div',attrib={'class':'pop-player-volume'})
+ etree.SubElement(vol,'label',attrib={'for':'pop-volume'}).text='VOL'
+ etree.SubElement(vol,'input',attrib={'type':'range','id':'pop-volume','min':'0','max':'100','step':'1','value':'100','aria-label':{'es':'Volumen','en':'Volume','fr':'Volume'}[lang]})
+ # Compact descriptive metadata for each existing link, never a second preview.
+ briefs=[
+ ('Menú digital y carrito por WhatsApp.','Digital menu and WhatsApp order cart.','Menu numérique et panier WhatsApp.'),
+ ('Menú digital y flujo de pedidos.','Digital menu and order flow.','Menu numérique et parcours de commande.'),
+ ('Promociones y carrito de demostración.','Promotions and demo cart.','Promotions et panier de démonstration.'),
+ ('Identidad gastronómica editorial.','Editorial dining identity.','Identité gastronomique éditoriale.'),
+ ('Narrativa visual para turismo.','Visual storytelling for travel.','Narration visuelle pour le tourisme.'),
+ ('Arquitectura, luz y diseño editorial.','Architecture, light and editorial design.','Architecture, lumière et design éditorial.')
+ ]
+ li=['es','en','fr'].index(lang)
+ def pop_text(node,strings):
+  for code,txt in zip(['es','en','fr'],strings):node.set('data-pop-'+code,txt)
+  node.text=strings[li]
+ # Clearer service labels, preserving existing input names and behavior.
+ for label in page.xpath('//div[@class="quote-mode"]/label'):
+  inp=label.xpath('./input')[0];name=label.xpath('./span')[0]
+  name.set('class','pop-service-title')
+  wrap=etree.Element('span',attrib={'class':'pop-service-copy'})
+  label.insert(label.index(name),wrap);wrap.append(name)
+  small=etree.SubElement(wrap,'small')
+  pop_text(small,('Landing pages y sitios web','Landing pages and websites','Landing pages et sites web') if inp.get('value')=='web' else ('Canciones personalizadas con IA','Personalized AI songs','Chansons personnalisées avec IA'))
  # Direct links on each miniatura; no secondary preview or desktop/mobile switch.
  work=page.xpath('//div[@class="work-layout"]')[0]
  feature=work.xpath('./article[@class="work-feature"]')[0]
@@ -130,6 +170,14 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   card.set('data-demo-project',str(idx))
   card.set('aria-label',{'es':'Abrir demo de ','en':'Open demo for ','fr':'Ouvrir la démo de '}[lang]+proj['name']+{'es':' (nueva pestaña)','en':' (new tab)','fr':' (nouvel onglet)'}[lang])
   for attr in ['aria-pressed','type']:card.attrib.pop(attr,None)
+  image=card.find('img')
+  frame=etree.Element('div',attrib={'class':'pop-card-image'})
+  card.insert(0,frame);frame.append(image)
+  meta=card.xpath('./span')[0]
+  detail=etree.SubElement(meta,'small',attrib={'class':'pop-work-detail','id':'pop-work-detail-'+str(idx)})
+  pop_text(detail,briefs[idx])
+  card.set('aria-describedby',detail.get('id'))
+
  announce=page.get_element_by_id('project-announcement')
  announce.getparent().remove(announce)
  # One bottom dock keeps the miniplayer and the WhatsApp button on the same

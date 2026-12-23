@@ -16,6 +16,7 @@ function updateLegacyDock(){
 updateLegacyDock();
 window.addEventListener("resize",updateLegacyDock,{passive:true});
 // Hysteresis avoids repeated visibility changes near the main audio player.
+const mainControl=$("#pop-player:not([hidden])")||audio;
 let miniEngaged=false,playerVisible=false,visibilityTimer=0,lastCandidate=null;
 function updateMiniProgress(){
  const progress=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
@@ -40,7 +41,7 @@ function updateMini(){
  applyMiniVisibility();
 }
 function mainPlayerRatio(){
- const r=audio.getBoundingClientRect(),header=$(".header").getBoundingClientRect();
+ const r=mainControl.getBoundingClientRect(),header=$(".header").getBoundingClientRect();
  // A constant lower exclusion prevents the dock itself changing eligibility.
  const top=Math.max(0,header.bottom)+5;
  const stableBottom=handheld.matches?popDock.getBoundingClientRect().top-10:window.innerHeight-90;
@@ -82,7 +83,7 @@ videoDialog.addEventListener("close",updateMini);
 document.addEventListener("hant:language",updateMini);
 if("IntersectionObserver" in window){
  const audioObserver=new IntersectionObserver(()=>observePlayer(),{threshold:[0,.12,.5,.75,1],rootMargin:"-75px 0px -90px 0px"});
- audioObserver.observe(audio);
+ audioObserver.observe(mainControl);
 }else{
  let miniFrame=0;
  window.addEventListener("scroll",()=>{if(!miniFrame)miniFrame=requestAnimationFrame(()=>{miniFrame=0;observePlayer()})},{passive:true});
