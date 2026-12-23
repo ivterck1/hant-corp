@@ -1,0 +1,214 @@
+/* HANT MACHINE • original industrial studio direction.
+   Retains the stable POP dock and interactive transport, but not its palette. */
+:root{
+ color-scheme:dark;--bg:#071b1d;--fg:#f5e6cc;--muted:#c1c6bb;--pink:#ff762f;
+ --line:#b8bcad40;--panel:#10282b;--ink:#f5e6cc;--paper:#071b1d;
+ --yellow:#ff762f;--blue:#15363a;--red:#ff762f;--metal:#95998e;--dark:#071b1d;
+ --pad:clamp(20px,3.6vw,64px);--edge:max(var(--pad),calc((100vw - 1490px)/2));
+}
+body{background:var(--bg);color:var(--fg)}
+h1,h2,h3{font-family:PopDisplay,'Arial Narrow',Space,Arial,sans-serif}
+.header,.nav.open{background:#071b1d;border-color:var(--line);color:var(--fg)}
+.header-inner{height:70px}
+.small-logo span{color:var(--pink)}
+.nav a[aria-current="location"],.languages a[aria-current="page"]{color:var(--pink)}
+.languages a{color:var(--fg)}
+.button,.button.primary,.button.top-cta,.floating-wa{
+ background:var(--pink);color:#071b1d;border:1px solid var(--pink);font-weight:700;box-shadow:none;
+}
+.button:hover,.button.primary:hover,.button.top-cta:hover,.floating-wa:hover{background:#ffd5a9;color:#071b1d;border-color:#ffd5a9}
+.button.outline{background:transparent;color:var(--fg);border-color:var(--fg)}
+.button.outline:hover{background:var(--fg);color:var(--bg)}
+.button:focus-visible,.machine-controls :focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.section{border-color:var(--line);padding-block:clamp(44px,5.3vw,80px)}
+.section-kicker{color:var(--pink);letter-spacing:.035em}
+.section-head h2,.contact h2{font-size:clamp(45px,6.5vw,92px)}
+.section-note{color:var(--muted)}
+/* A single clean live-text hero beside an actual assembly workstation. */
+.machine-hero{overflow:hidden;position:relative;border-color:#aabdb14d;background:radial-gradient(ellipse at 76% 44%,#133639 0%,#071b1d 50%,#061517 100%)}
+.machine-hero .pop-hero-grid{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);min-height:clamp(470px,44vw,740px);gap:0;max-width:1490px;align-items:center}
+.machine-hero .pop-copy{padding:38px 0 46px;z-index:2;align-self:center}
+.machine-hero .pop-studio{color:#bdcbc1;font-size:clamp(11px,1.1vw,14px);margin-bottom:15px}
+.machine-hero .pop-headline{font-size:clamp(42px,5.85vw,96px);line-height:.89;letter-spacing:-.033em;color:#f5e6cc;text-shadow:0 2px 12px #00101230}
+.machine-hero .pop-headline span:last-child{font-size:1em}
+html[lang=fr] .machine-hero .pop-headline{font-size:clamp(36px,4.75vw,74px)}
+html[lang=en] .machine-hero .pop-headline{font-size:clamp(43px,5.8vw,92px)}
+.machine-hero .pop-copy .hero-sub{font-size:clamp(16px,1.65vw,23px);line-height:1.28;color:#f5e6cc;margin:19px 0 21px}
+.machine-hero .pop-copy .button{min-height:50px;background:var(--pink);color:var(--bg);border-color:var(--pink)}
+.machine-hero .pop-text-link{color:#f5e6cc;text-decoration-color:#f5e6cc}
+.machine-hero .pop-text-link:hover{color:var(--pink)}
+.machine-visual{position:relative;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;overflow:visible;margin-inline-end:calc(-1 * var(--edge));isolation:isolate}
+.machine-art{position:relative;aspect-ratio:3/2;width:100%;isolation:isolate;overflow:hidden;background:#081b1d}
+.machine-photo{width:100%;height:100%;object-fit:fill;display:block}
+/* Photographic cutout has a deliberately square-on blank screen.
+   The coordinates align to the interior metal bezel on the generated asset. */
+.machine-screen{position:absolute;z-index:2;left:20.44%;top:26.54%;width:58.0%;height:43.35%;background:#0b1011;isolation:isolate;overflow:hidden;--screen-image:url('../img/project-sushi.webp')}
+#machine-screen-image{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.machine-art:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(90deg,#071b1d 0%,#071b1d00 13%),linear-gradient(0deg,#071b1d 0%,#071b1d00 10%)}
+.machine-part{display:none;position:absolute;z-index:2;left:0;width:100%;top:calc(var(--part)*25%);height:25.2%;background-image:var(--screen-image);background-size:100% 400%;background-position:50% calc(var(--part)*100% / 3);background-repeat:no-repeat;will-change:transform,opacity;transform-origin:50% 50%}
+.machine-screen.is-assembling #machine-screen-image{visibility:hidden}
+.machine-screen.is-assembling .machine-part{display:block;animation:machine-join .88s cubic-bezier(.2,.74,.18,1) calc(var(--part)*.22s) both}
+@keyframes machine-join{0%{opacity:0;transform:translateX(var(--travel)) scaleY(.23);filter:brightness(1.75)}35%{opacity:1;transform:translateX(calc(var(--travel)*.13)) scaleY(.85);filter:brightness(1.2)}72%{transform:translateX(-.7%) scaleY(1.02);filter:brightness(1)}100%{opacity:1;transform:none;filter:none}}
+.machine-scan{display:none;position:absolute;z-index:4;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 39%,#ffb47722 47%,#ffd6ae 50%,#ff762f55 52%,transparent 62%);transform:translateX(-100%);mix-blend-mode:screen}
+.machine-screen.is-assembling .machine-scan{display:block;animation:machine-scan .9s .92s ease-in-out both}
+@keyframes machine-scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.machine-controls{display:flex;gap:9px;align-items:center;justify-content:space-between;padding:9px max(18px,var(--edge)) 12px 16px;position:relative;z-index:4;background:#081d20;border-top:1px solid #c296643d;border-bottom:1px solid #c296643d}
+.machine-project{color:var(--fg);font-size:12px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.machine-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.machine-actions button,.machine-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;font-size:12px;font-weight:700;background:#142e30;border:1px solid #d5c6a759;color:var(--fg)}
+.machine-actions a{background:var(--pink);color:var(--bg);border-color:var(--pink)}
+.machine-actions button:not(:disabled):hover,.machine-actions a:hover{color:var(--bg);background:var(--fg)}
+.machine-actions button:disabled{opacity:.55;cursor:default}
+@media(min-width:768px) and (max-width:900px){.machine-controls{flex-direction:column;align-items:flex-start}.machine-actions{justify-content:flex-start}.machine-hero .pop-headline{font-size:clamp(38px,5.6vw,58px)}}
+/* Finished test projects: one hero product and two tighter stations. */
+#proyectos,#web,#sound,#cotizador,#proceso,#faq,#contacto{background:var(--bg);color:var(--fg);--pop-cut:var(--pink)}
+#proyectos{background:linear-gradient(180deg,#0d2426 0%,#071b1d 100%)}
+#proyectos .work-layout{gap:18px}
+#proyectos .work-selector{gap:22px}
+#proyectos .project-group-label{color:var(--muted);font-size:13px;margin-bottom:8px}
+#proyectos .project-group:first-child .project-group-options{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:12px}
+#proyectos .project-group:first-child .work-option:first-child{grid-row:span 2}
+#proyectos .project-group:first-child .work-option:not(:first-child){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}
+#proyectos .project-group-options .work-option{border:1px solid #c5bd9f50;background:#102a2c;color:var(--fg);box-shadow:0 5px 18px #00101444;transition:background .2s,border-color .2s,transform .2s}
+#proyectos .project-group-options .work-option:hover,#proyectos .project-group-options .work-option:focus-visible{background:#173b3f;border-color:var(--pink);box-shadow:0 5px 22px #00101170}
+#proyectos .work-option .pop-card-image{background:#071719}
+#proyectos .work-option img{border:0;aspect-ratio:16/9;object-fit:cover;object-position:top}
+#proyectos .project-group:first-child .work-option:first-child .pop-card-image{height:100%}
+#proyectos .project-group:first-child .work-option:first-child img{height:100%;min-height:210px;object-fit:cover}
+#proyectos .work-option strong{font-size:clamp(18px,2.1vw,27px)}
+#proyectos .work-option small{color:var(--muted)}
+#proyectos .work-option .pop-work-detail{color:#d0d3c7}
+#proyectos .work-option>span:last-child{color:var(--pink)}
+#proyectos .work-option>span:nth-child(2){padding:12px 32px 12px 13px}
+#proyectos .project-group:nth-child(2) .project-group-options .work-option img{aspect-ratio:16/8.5}
+#proyectos .project-group:nth-child(2) .work-option strong{font-size:clamp(17px,1.8vw,23px)}
+/* Workshop offers: warm metal lines, dark panel and high-contrast orange price. */
+#web{background:#0e2a2d}
+#web .web-offer{border-color:var(--line);gap:clamp(22px,4vw,48px)}
+.essential{background:#071e21;border:1px solid #b1aa9566;border-top:3px solid var(--pink);box-shadow:0 8px 28px #00111560;padding:clamp(22px,3vw,34px)}
+.essential .price{color:var(--pink)}
+.essential .price small,.package-name,.essential h3{color:var(--fg)}
+.essential .feature-list span::before{color:var(--pink)}
+.essential .fine,.custom-offers p{color:var(--muted)}
+.custom-offers{border-color:#78928c65}
+.custom-offers article+article{border-color:var(--line)}
+.custom-offers h3 span,.quote-inline-link:hover{color:var(--pink)}
+.quote-inline-link{color:var(--fg);text-decoration-color:var(--pink)}
+/* Analog sound console. Real vinyl and custom audio controls retained. */
+#sound{--bg:#081b1e;--fg:#f5e6cc;--muted:#c1c6bb;--panel:#11282a;--line:#b5beac55;--pink:#ff762f;background:#081b1e}
+#sound .section-kicker{color:var(--pink)}
+#sound .section-head .section-note,#sound .fine,#sound .track-list-head>span,#sound .music-console #track-detail{color:var(--muted)}
+#sound .section-head h2,#sound .music-console h3,#sound .quote-inline-link,#sound .music-prices p,#sound .music-prices small{color:var(--fg)}
+#sound .machine-deck{background:linear-gradient(115deg,#122b2d,#06171a);border:1px solid #c5baa966;border-top:3px solid #a4a295;box-shadow:0 9px 30px #0004}
+#sound .pop-record-layout #track-cover,#sound .pop-record-layout #track-cover-fallback,#sound.music-playing .cover-wrap img,#sound .music-playing .cover-wrap img{border-color:#e0c9a35c;box-shadow:4px 6px 0 #001214}
+#sound .pop-vinyl{box-shadow:4px 5px 13px #0008}
+#sound .pop-vinyl-disc::before{background:radial-gradient(circle,#151515 0 5%,#f5e6cc 5.5% 8%,transparent 8.5%),conic-gradient(from 24deg,#ff762f 0 62deg,#bd4c18 62deg 220deg,#f5e6cc 220deg 259deg,#ff762f 259deg)}
+#sound .cover-caption{background:#11282a;border:1px solid #b8bcad40;color:var(--fg)}
+#sound .visualizer i,#sound .music-playing #visualizer i,#sound .visualizer.reacting i{background:#e5d3b0}
+#sound .visualizer.reacting i:nth-child(4n){background:var(--pink)}
+#sound .pulse-toggle{border-color:#b8bcad66;color:var(--fg)}
+#sound .pulse-toggle[aria-pressed=true]{border-color:var(--pink)}
+#sound .pulse-toggle[aria-pressed=true] .pulse-indicator{background:var(--pink)}
+#sound .track-option{background:#102b2c;border-color:#d5c9ad42;color:var(--fg)}
+#sound .track-option:hover,#sound .track-option.active{background:#1b3b3d;color:var(--fg);border-color:var(--pink)}
+#sound .track-option.active .track-duration,#sound .track-option:hover .track-duration{color:var(--muted)}
+#sound .track-option.active .track-action{background:var(--pink);border-color:var(--pink);color:var(--bg)}
+#sound .track-option.active .track-action::before{border-left-color:var(--bg)}
+#sound .track-option.playing .track-action::before{border-color:var(--bg)}
+#sound .video-preview{background:#102a2d;border-color:#aabdb14d;color:var(--fg)}
+#sound .video-preview:hover{background:#1b3a3a;border-color:var(--pink)}
+#sound .video-preview small{color:var(--muted)}
+#sound .video-play{color:var(--pink)}
+#sound .pop-player{background:linear-gradient(180deg,#172c2d,#0a1d1f);border-color:#dad2bc75;color:var(--fg);box-shadow:inset 0 1px 0 #d4c6ab33}
+#sound .pop-player-button{border-color:#b7c3b66b;color:var(--fg)}
+#sound .pop-player-button.pop-play{color:#071b1d;background:var(--pink);border-color:var(--pink)}
+#sound .pop-player-button:not(:disabled):hover{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+#sound .music-prices .music-price{color:var(--pink)}
+#sound .music-prices .price-name,#sound .music-prices a{color:var(--fg)}
+#sound .music-prices,#sound .music-prices article,#sound .track-directory{border-color:var(--line)}
+#sound .button{background:var(--pink);color:var(--bg);border-color:var(--pink)}
+#sound .button:hover{background:#ffd5a9;color:var(--bg)}
+/* Quote as configuration terminal; use native form fields and unchanged logic. */
+#cotizador{background:#0d2629}
+#cotizador .quote-mode{border:1px solid #c0b49a66}
+#cotizador .quote-mode label{background:#0a2023;color:var(--fg);border-color:#c0b49a66}
+#cotizador .quote-mode label:has(:checked){background:#ff762f;color:#071b1d;box-shadow:inset 0 -3px 0 #ffc598}
+#cotizador .quote-fields .quote-group{border-color:var(--line)}
+#cotizador .quote-group legend,#cotizador .quote-group>label{color:var(--fg)}
+#cotizador .quote-mode label:focus-within,#cotizador .quote-option:focus-within,#cotizador .quote-checks label:focus-within,#cotizador .quote-form :focus-visible{outline-color:#ffc59e}
+#cotizador .quote-option,#cotizador .quote-checks label,#cotizador .quote-form select,#cotizador .quote-form input[type=text],#cotizador .quote-form textarea,#cotizador .quote-stepper input{background:#0a1e21;border-color:#b4c1b266;color:var(--fg)}
+#cotizador .quote-option:has(:checked),#cotizador .quote-checks label:has(:checked){background:#1a3435;border-color:var(--pink);color:var(--fg)}
+#cotizador .quote-option:has(:checked) .quote-option-copy>span,#cotizador .quote-option-copy>span{color:var(--muted)}
+#cotizador .quote-option input,#cotizador .quote-checks input{accent-color:var(--pink)}
+#cotizador .quote-summary{background:#071b1d;border:1px solid #d2b98e88;border-top:3px solid var(--pink);box-shadow:0 9px 28px #00101466}
+#cotizador .quote-amount{background:#142e30;color:var(--fg);border:1px solid #bdb19a44}
+#cotizador .quote-amount-label,#cotizador .quote-amount-extra,#cotizador #quote-currency{color:var(--fg)}
+#cotizador .quote-amount-row strong{color:var(--pink)}
+#cotizador .quote-breakdown>div,#cotizador .quote-message-preview{border-color:var(--line)}
+#cotizador .quote-breakdown dt,#cotizador .quote-terms,#cotizador .quote-form input::placeholder,#cotizador .quote-form textarea::placeholder{color:var(--muted)}
+#cotizador .quote-stepper button:hover:not(:disabled){background:var(--pink);color:var(--bg)}
+#cotizador .quote-error{color:#ffb09a}
+#proceso{background:#0b2426}
+.process-list,.process-list li{border-color:var(--line)}
+.process-list li:before{color:var(--pink)}
+.process-list p{color:var(--muted)}
+#faq .faq-item[open] summary{color:var(--pink)}
+#contacto{background:linear-gradient(125deg,#103435,#071a1c);border-top:1px solid #b8bcad40}
+#contacto .section-kicker{color:var(--pink)}
+#contacto h2,#contacto p,#contacto .contact-number{color:var(--fg)}
+#contacto:after{opacity:.13;background:repeating-linear-gradient(-45deg,transparent 0 13px,#ff762f 14px 23px,transparent 24px 40px)}
+.footer{background:#071b1d;border-top:1px solid var(--line);color:var(--fg)}
+.footer-meta>span{color:var(--muted)}
+.footer-links a:hover,.footer-links a:last-child{color:var(--pink)}
+/* Keep the mobile dock geometry exactly as validated; only color changes. */
+.mini-player{background:#10282b;color:var(--fg);border:1px solid #ffb98180;box-shadow:none}
+.pop-bottom-dock>.mini-player{box-shadow:0 3px 15px #00101466}
+.mini-artist{color:var(--pink)}
+.mini-play{background:var(--pink);color:var(--bg);border-color:var(--pink)}
+.mini-play:before{border-left-color:var(--bg)}
+.mini-play.playing:before{border-color:var(--bg)}
+.mini-close{color:var(--fg)}
+.mini-progress{background:var(--pink)}
+.music-video-dialog{background:#071b1d;--fg:#f5e6cc;--bg:#071b1d;--muted:#c1c6bb;--pink:#ff762f;color:var(--fg)}
+main .section::before{height:3px;background:var(--pink)}
+@media(max-width:767px){
+ :root{--pad:17px}
+ .header-inner{height:60px}
+ .nav,.nav.open{background:#071b1d}
+ .nav>a{border-color:var(--line);color:var(--fg)}
+ .nav>a[aria-current="location"]{color:var(--pink);border-color:var(--line)}
+ .nav .mobile-nav-cta{background:var(--pink);color:var(--bg)}
+ .menu-toggle{border-color:var(--line);color:var(--fg)}
+ .menu-toggle span,.menu-toggle[aria-expanded=true] span{background:var(--fg)}
+ .menu-toggle[aria-expanded=true]{background:#163437;border-color:var(--pink)}
+ .machine-hero .pop-hero-grid{display:flex;min-height:0}
+ .machine-hero .pop-copy{padding:29px var(--pad) 17px}
+ .machine-hero .pop-studio{margin-bottom:8px}
+ .machine-hero .pop-headline{font-size:clamp(38px,11.65vw,74px);letter-spacing:-.033em}
+ html[lang=fr] .machine-hero .pop-headline{font-size:clamp(34px,9.7vw,60px)}
+ html[lang=en] .machine-hero .pop-headline{font-size:clamp(38px,11vw,69px)}
+ .machine-hero .pop-copy .hero-sub{font-size:17px;line-height:1.32;margin:13px 0 15px;max-width:none}
+ .machine-hero .pop-copy .button{min-height:48px;font-size:13px;padding-inline:13px}
+ .machine-hero .pop-text-link{font-size:13px}
+ .machine-visual{margin:0;width:100%;align-self:stretch}
+ .machine-art{aspect-ratio:3/2}
+ .machine-art:after{background:linear-gradient(180deg,#071b1d 0%,#071b1d00 9%),linear-gradient(0deg,#071b1d 0%,#071b1d00 10%)}
+ .machine-controls{padding:6px var(--pad) 9px;gap:8px;flex-direction:column;align-items:flex-start}
+ .machine-actions{width:100%;justify-content:flex-start;gap:5px}
+ .machine-actions button,.machine-actions a{min-height:44px;padding:7px 9px;font-size:11px}
+ #proyectos .project-group:first-child .project-group-options{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:10px}
+ #proyectos .project-group:first-child .work-option:first-child{grid-row:auto;display:flex}
+ #proyectos .project-group:first-child .work-option:first-child img{min-height:0;height:auto;aspect-ratio:16/9}
+ #proyectos .project-group:first-child .work-option:not(:first-child){grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr)}
+ #proyectos .project-group:nth-child(2) .project-group-options{grid-template-columns:1fr}
+ #proyectos .work-option strong{font-size:16px}
+ #proyectos .work-option>span:nth-child(2){padding:10px 25px 10px 9px}
+ #proyectos .project-group:first-child .work-option:first-child strong{font-size:21px}
+ #proyectos .project-group:nth-child(2) .work-option strong{font-size:16px}
+ #sound .machine-deck{padding:13px}
+ #cotizador .quote-summary{box-shadow:0 6px 20px #00101444}
+ .essential{box-shadow:0 5px 16px #00101444}
+ #contacto .contact-number{color:var(--fg)}
+}
+@media(max-width:359px){.machine-hero .pop-headline{font-size:35px}.machine-actions button,.machine-actions a{font-size:10px;padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){.machine-screen.is-assembling #machine-screen-image{visibility:visible}.machine-screen.is-assembling .machine-part,.machine-screen.is-assembling .machine-scan{display:none;animation:none}}
