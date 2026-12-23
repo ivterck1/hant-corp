@@ -110,37 +110,54 @@ window.addEventListener("pagehide",()=>{audio.pause();video.pause()});
 // Decorative scrolling companion. Only one ship; it travels from the
 // hero to the right edge and pitches up/down with natural scroll direction.
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-const companion=$("#scroll-ship"),anchor=$("#ship-anchor");
+const companion=$("#scroll-ship"),anchor=$("#ship-anchor"),footerAnchor=$("#footer-ship-anchor"),footerFlight=$("#footer-flight");
 let direction=1,lastScroll=window.scrollY,shipFrame=0;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const smooth=n=>n*n*(3-2*n);
 function updateCompanion(){
  shipFrame=0;
  const sy=window.scrollY,mobile=document.documentElement.clientWidth<=767;
  if(Math.abs(sy-lastScroll)>1)direction=sy>lastScroll?1:-1;
  lastScroll=sy;
- const r=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
+ const r=anchor.getBoundingClientRect(),f=footerAnchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
  const anchorX=r.left+r.width/2,anchorY=r.top+r.height/2;
- const landing=Math.max(100,Math.min(260,anchorY+sy-100));
- let progress=clamp((sy-16)/landing,0,1);
+ const launchDistance=Math.max(100,Math.min(260,anchorY+sy-100));
+ const flight=smooth(clamp((sy-16)/launchDistance,0,1));
+ const remaining=Math.max(0,document.documentElement.scrollHeight-h-sy);
+ const approachDistance=clamp(h*.48,180,390);
+ const dockThreshold=Math.min(56,approachDistance*.18);
+ const arrival=smooth(clamp((approachDistance-remaining)/(approachDistance-dockThreshold),0,1));
+ const stationX=f.left+f.width/2,stationY=f.top+f.height/2;
+ const travelX=w-(mobile?17:27),travelY=clamp(h*.46,96,Math.max(97,h-94));
+ let x,y,width,angle,parked=false;
  if(reduce.matches){
-   // Keep the decorative hero illustration stationary when reduced motion
-   // is requested; it leaves the viewport naturally instead of following.
-   progress=0;
-   companion.style.visibility=(r.bottom>0&&r.top<h)?"visible":"hidden";
- }else{companion.style.visibility="visible"}
- progress=progress*progress*(3-2*progress);
- const dockX=w-(mobile?17:27),dockY=clamp(h*.46,96,Math.max(97,h-94));
- const lerp=(a,b)=>a+(b-a)*progress;
- const x=lerp(anchorX,dockX),y=lerp(anchorY,dockY);
- const width=lerp(r.width,mobile?37:56);
+   // With reduced motion, the ship is anchored at either end of the page;
+   // no animated scroll following and no second ship.
+   const atFooter=f.bottom>0&&f.top<h&&r.bottom<=0;
+   x=atFooter?stationX:anchorX;y=atFooter?stationY:anchorY;
+   width=atFooter?f.width:r.width;angle=-9;parked=atFooter;
+   companion.style.visibility=(atFooter||(r.bottom>0&&r.top<h))?"visible":"hidden";
+ }else{
+   const mix=(a,b,p)=>a+(b-a)*p;
+   const cruiseAngle=direction*76;
+   x=mix(mix(anchorX,travelX,flight),stationX,arrival);
+   y=mix(mix(anchorY,travelY,flight),clamp(stationY,80,Math.max(81,h-52)),arrival);
+   width=mix(mix(r.width,mobile?37:56,flight),f.width,arrival);
+   angle=mix(mix(-9,cruiseAngle,flight),-9,arrival);
+   parked=remaining<=dockThreshold;
+   if(parked){x=stationX;y=stationY;width=f.width;angle=-9}
+   companion.style.visibility="visible";
+ }
  const size=width/(companion.offsetWidth||r.width||1);
- const angle=lerp(-9,direction*76);
  companion.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${size})`;
- companion.classList.toggle("docked",progress>.95);
+ companion.classList.toggle("docked",!reduce.matches&&flight>.95&&arrival<.05);
+ companion.classList.toggle("parked",parked);
+ footerFlight.classList.toggle("arrived",parked);
 }
 function queueCompanion(){if(!shipFrame)shipFrame=requestAnimationFrame(updateCompanion)}
 window.addEventListener("scroll",queueCompanion,{passive:true});
 window.addEventListener("resize",queueCompanion,{passive:true});
+document.addEventListener("hant:language",queueCompanion);
 if(reduce.addEventListener)reduce.addEventListener("change",queueCompanion);
 updateCompanion();
 if(document.fonts?.ready)document.fonts.ready.then(queueCompanion);
