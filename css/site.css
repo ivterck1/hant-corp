@@ -70,3 +70,11 @@
 }
 @media(prefers-reduced-motion:reduce){.scroll-ship{transition:none}}
 .project-group-options .work-option img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+/* Keep the pulse bars inside a narrow grid track on phones. */
+@media(max-width:767px){
+ .hero-content{grid-template-columns:minmax(0,1fr)}
+ .hero-content>*{min-width:0}
+ .pulse-nav,.pulse-links{min-width:0}
+ .pulse-track{gap:3px;min-width:0}
+ .pulse-track i{min-width:0}
+}
