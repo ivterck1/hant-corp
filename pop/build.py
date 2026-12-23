@@ -13,8 +13,26 @@ src=src.replace('localStorage.getItem("hant-music-pulse")','localStorage.getItem
 # Additional translated POP-specific labels.
 src=src.replace('en:{desktopView:', 'en:{popHead1:"WEB DESIGN",popHead2:"THAT WON’T GO",popHead3:"UNNOTICED.",popSub:"Landing pages and websites that surprise.",popCTA:"Get a website quote",popWork:"View projects",popAlt:"Visual composition of a website on a laptop and phone",popMainLabel:"Creative studio in Mexico",popVariant:"View Pulso 99",desktopView:')
 src=src.replace('fr:{desktopView:', 'fr:{popHead1:"DES SITES WEB",popHead2:"QUI NE PASSENT",popHead3:"PAS INAPERÇUS.",popSub:"Landing pages et sites web qui surprennent.",popCTA:"Devis pour mon site",popWork:"Voir les projets",popAlt:"Composition visuelle d’un site sur ordinateur et téléphone",popMainLabel:"Studio créatif au Mexique",popVariant:"Voir Pulso 99",desktopView:')
+# POP's six portfolio cards are now ordinary links to their demos. Remove the
+# selected-project preview machinery, retaining the projects data for the hero.
+project_data=json.loads(re.search(r'const projects=(\[.*?\]);\nconst messages=',src,re.S).group(1))
+src=src.replace('let lang="es", currentProject=0, currentTrack=0;', 'let lang="es", currentTrack=0;')
+src=src[:src.index('const deviceMedia=')]+src[src.index('const tracks='):]
+src=src[:src.index('function selectProject(')]+src[src.index('function setLanguage('):]
+src=src[:src.index('$$("[data-project]")')]+src[src.index('setLanguage(document.documentElement.lang||"es");'):]
+src=src[:src.index('function fitPreview()')]+src[src.index('if("IntersectionObserver"in window&&!reduce.matches)'):]
+src=src.replace('   if(el.dataset.fx==="showcase")scanProject();\n','')
 # Update descriptive alternative text while preserving the live language switch.
-src=src.replace('selectProject(currentProject,false);\n refreshTrackText();','selectProject(currentProject,false);\n const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;\n refreshTrackText();')
+src=src.replace('selectProject(currentProject,false);\n refreshTrackText();',' $$("[data-demo-project]").forEach(a=>{const p=projects[Number(a.dataset.demoProject)];if(p)a.setAttribute("aria-label",({es:"Abrir demo de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[l])+p.name+({es:" (nueva pestaña)",en:" (new tab)",fr:" (nouvel onglet)"}[l]));});\n const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;\n refreshTrackText();')
+# Keep the existing dataLayer event contract for direct demo links.
+src+='''
+// Direct portfolio demo links. Only a local analytics event; no transmission.
+document.addEventListener("click",e=>{
+ const link=e.target.closest?.("a[data-demo-project]");
+ if(!link||e.defaultPrevented||e.button!==0||!(/^[0-5]$/.test(link.dataset.demoProject)))return;
+ (window.dataLayer=window.dataLayer||[]).push({event:"hant_demo_click",site_language:lang,project_id:link.dataset.demoProject});
+});
+'''
 # Add optional screen work carousel: visual previews only, no external navigations.
 src+=(out/'hero-preview.js').read_text()
 (out/'site.js').write_text(src)
@@ -38,10 +56,10 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
   x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
  for script in head.xpath('./script[@src]'):
   s=script.get('src')
-  if s.startswith('../js/site.js'):script.set('src','site.js?v=1')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=2')
   if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
  # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
- etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=1')
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=2')
  etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
  etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
  for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):
@@ -84,9 +102,22 @@ for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
  pause.text={'es':'Pausar','en':'Pause','fr':'Pause'}[lang]
  name=etree.SubElement(controls,'span',attrib={'id':'pop-preview-name','aria-live':'off'})
  name.text='HANT CORP'
- # Portfolio selector becomes poster-like six-image grid above the selected project preview.
+ # Direct links on each miniatura; no secondary preview or desktop/mobile switch.
  work=page.xpath('//div[@class="work-layout"]')[0]
- work.insert(0,work.xpath('./div[@class="work-selector"]')[0])
+ feature=work.xpath('./article[@class="work-feature"]')[0]
+ work.remove(feature)
+ group=work.xpath('./div[@class="work-selector"]')[0]
+ group.attrib.pop('data-s-aria',None);group.attrib.pop('aria-label',None)
+ for card in group.xpath('.//*[@data-project]'):
+  idx=int(card.attrib.pop('data-project'))
+  proj=project_data[idx]
+  card.tag='a';card.set('class','work-option');card.set('href',proj['url'])
+  card.set('target','_blank');card.set('rel','noopener')
+  card.set('data-demo-project',str(idx))
+  card.set('aria-label',{'es':'Abrir demo de ','en':'Open demo for ','fr':'Ouvrir la démo de '}[lang]+proj['name']+{'es':' (nueva pestaña)','en':' (new tab)','fr':' (nouvel onglet)'}[lang])
+  for attr in ['aria-pressed','type']:card.attrib.pop(attr,None)
+ announce=page.get_element_by_id('project-announcement')
+ announce.getparent().remove(announce)
  # Add direct compare link just to footer; no changes to the original root.
  footer=page.xpath('//div[@class="footer-links"]')[0]
  a=etree.SubElement(footer,'a',href='../'+('' if lang=='es' else filename));a.append(tx('popVariant'))

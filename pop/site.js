@@ -11,14 +11,7 @@ es:{general:"Hola, HANT CORP. Me interesa conocer sus servicios creativos.",web:
 en:{general:"Hello HANT CORP, I would like information about your creative services.",web:"Hello HANT CORP, I am interested in the Essential landing page from $2,500 MXN.",signature:"Hello HANT CORP, I would like a quote for a Signature project.",experience:"Hello HANT CORP, I would like a quote for a custom web experience.",song:"Hello HANT SOUND, I would like a personalized song from $50 MXN.",cover:"Hello HANT SOUND, I would like a song with custom cover from $75 MXN.",motion:"Hello HANT SOUND, I would like a song, cover and video loop from $300 MXN."},
 fr:{general:"Bonjour HANT CORP, je souhaite découvrir vos services créatifs.",web:"Bonjour HANT CORP, je souhaite une landing page Essential à partir de 2 500 $ MXN.",signature:"Bonjour HANT CORP, je souhaite un devis pour un projet Signature.",experience:"Bonjour HANT CORP, je souhaite un devis pour une expérience web sur mesure.",song:"Bonjour HANT SOUND, je souhaite une chanson personnalisée à partir de 50 $ MXN.",cover:"Bonjour HANT SOUND, je souhaite une chanson avec pochette à partir de 75 $ MXN.",motion:"Bonjour HANT SOUND, je souhaite une chanson avec pochette et vidéo en boucle à partir de 300 $ MXN."}
 };
-let lang="es", currentProject=0, currentTrack=0;
-const deviceMedia=matchMedia("(max-width: 767px)");
-let currentDevice=deviceMedia.matches?"mobile":"desktop",deviceChosen=false;
-const deviceCopy={
- es:{label:"Vista del proyecto",desktop:"Vista de escritorio de ",mobile:"Vista móvil de "},
- en:{label:"Project view",desktop:"Desktop preview of ",mobile:"Mobile preview of "},
- fr:{label:"Vue du projet",desktop:"Vue ordinateur de ",mobile:"Vue mobile de "}
-};
+let lang="es", currentTrack=0;
 const tracks=[{"title":"Come a Little Closer – Baila Conmigo","slug":"come-a-little-closer","duration":"2:55","cover":"../img/come-a-little-closer-cover.webp"},{"title":"Qué bonito coincidir","slug":"que-bonito-coincidir","duration":"2:56","cover":"../img/que-bonito-coincidir-cover.webp"},{"title":"Qué tiene diciembre (Remix)","slug":"que-tiene-diciembre-remix","duration":"3:29","cover":"../img/que-tiene-diciembre-remix-cover.webp"},{"title":"Siete años","slug":"siete-anos","duration":"3:30","cover":null},{"title":"Qué rápido pasó","slug":"que-rapido-paso","duration":"2:55","cover":"../img/que-rapido-paso-cover.webp"},{"title":"Volver al mar","slug":"volver-al-mar","duration":"2:55","cover":"../img/volver-al-mar-cover.webp"},{"title":"Quédate este invierno","slug":"quedate-este-invierno","duration":"3:25","cover":"../img/quedate-este-invierno-cover.webp"},{"title":"Éramos invencibles","slug":"eramos-invencibles","duration":"2:56","cover":"../img/eramos-invencibles-cover.webp"}];
 
 const musicCopy={
@@ -42,45 +35,12 @@ function refreshTrackText(){
  });
 }
 
-function selectProject(i,announce=true){
- const p=projects[i];if(!p)return;
- const changed=currentProject!==i;currentProject=i;
- const n={es:0,en:1,fr:2}[lang],preview=$("#project-preview"),frame=$("#project-frame"),wrap=$("#preview-wrap");
- const isMobile=currentDevice==="mobile",copy=deviceCopy[lang];
- wrap.classList.toggle("is-mobile",isMobile);
- $("#device-switch").setAttribute("aria-label",copy.label);
- $$("[data-device]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.device===currentDevice)));
- preview.alt=copy[currentDevice]+p.name;
- preview.hidden=Boolean(p.concept);frame.hidden=!p.concept;
- if(p.concept){
-   frame.title=copy[currentDevice]+p.name;
-   if(frame.getAttribute("src")!==p.url)frame.src=p.url;
- }else{
-   if(frame.hasAttribute("src"))frame.removeAttribute("src");
-   const image=isMobile?p.mobileImg:p.img;
-   if(preview.getAttribute("src")!==image)preview.src=image;
-   preview.width=isMobile?376:1200;preview.height=isMobile?813:p.height;
- }
- $("#project-image-link").setAttribute("aria-label",{es:"Abrir demostración de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[lang]+p.name);
- $("#project-image-link").href=p.url;$("#project-link").href=p.url;$("#project-name").textContent=p.name;$("#project-kind").textContent=p.kind[n];$("#project-desc").textContent=p.desc[n];
- $$(".work-option").forEach((el,j)=>{el.classList.toggle("active",j===i);el.setAttribute("aria-pressed",String(j===i))});
- fitPreview();
- if(announce){$("#project-announcement").textContent=p.name+" - "+p.kind[n];if(changed)scanProject()}
-}
-function selectDevice(mode,userAction=true){
- if(!["desktop","mobile"].includes(mode))return;
- if(userAction)deviceChosen=true;
- if(mode===currentDevice)return;
- currentDevice=mode;selectProject(currentProject,false);
- $("#project-announcement").textContent=deviceCopy[lang][mode]+projects[currentProject].name;
- if(userAction)scanProject();
-}
 function setLanguage(l){
  if(!["es","en","fr"].includes(l))return;lang=l;document.documentElement.lang=l;
  $$("[data-t]").forEach(el=>{el.textContent=(dictionary[l]||base)[el.dataset.t]||base[el.dataset.t]||el.textContent;});
  $$("[data-lang]").forEach(b=>{if(b.dataset.lang===l)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  $$("[data-wa]").forEach(a=>a.href="https://wa.me/525531148654?text="+encodeURIComponent(messages[l][a.dataset.wa]||messages[l].general));
- selectProject(currentProject,false);
+  $$("[data-demo-project]").forEach(a=>{const p=projects[Number(a.dataset.demoProject)];if(p)a.setAttribute("aria-label",({es:"Abrir demo de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[l])+p.name+({es:" (nueva pestaña)",en:" (new tab)",fr:" (nouvel onglet)"}[l]));});
  const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;
  refreshTrackText();
  document.dispatchEvent(new Event("hant:language"));
@@ -94,11 +54,6 @@ $$("[data-lang]").forEach(b=>b.addEventListener("click",event=>{
  try{history.replaceState(history.state,"",url.href)}catch{}
  setLanguage(b.dataset.lang);
 }));
-$$("[data-project]").forEach(b=>b.addEventListener("click",()=>selectProject(Number(b.dataset.project))));
-$$("[data-device]").forEach(b=>b.addEventListener("click",()=>selectDevice(b.dataset.device)));
-const syncDevice=()=>{if(!deviceChosen)selectDevice(deviceMedia.matches?"mobile":"desktop",false)};
-if(deviceMedia.addEventListener)deviceMedia.addEventListener("change",syncDevice);
-else if(deviceMedia.addListener)deviceMedia.addListener(syncDevice);
 setLanguage(document.documentElement.lang||"es");
 // A full-height mobile navigation with accessible open/close state.
 const menu=$(".menu-toggle"),nav=$("#nav"),menuHeader=$(".header");
@@ -233,25 +188,6 @@ if("IntersectionObserver" in window){
 observePlayer();
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-function fitPreview(){
- const device=$("#preview-device");if(device)device.style.setProperty("--preview-scale",device.clientWidth/(currentDevice==="mobile"?390:1200));
-}
-fitPreview();
-if("ResizeObserver"in window)new ResizeObserver(fitPreview).observe($("#preview-device"));
-else window.addEventListener("resize",fitPreview);
-// Motion system: each element animates once when it enters the viewport.
-// Content remains visible by default, even with JavaScript or motion disabled.
-function scanProject(){
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const sweep=$(".project-sweep");
- if(!sweep?.animate)return;
- sweep.getAnimations().forEach(a=>a.cancel());
- sweep.animate([
-  {transform:"translate3d(-160%,0,0) skewX(-16deg)",opacity:0},
-  {transform:"translate3d(-48%,0,0) skewX(-16deg)",opacity:.66,offset:.28},
-  {transform:"translate3d(245%,0,0) skewX(-16deg)",opacity:0}
- ],{duration:740,easing:"cubic-bezier(.22,.68,.25,1)"});
-}
 if("IntersectionObserver"in window&&!reduce.matches){
  const groups=[
   {selector:".section-head, .contact>div:first-child",kind:"title"},
@@ -270,7 +206,6 @@ if("IntersectionObserver"in window&&!reduce.matches){
    if(!entry.isIntersecting)return;
    const el=entry.target;
    el.classList.add("fx-seen");
-   if(el.dataset.fx==="showcase")scanProject();
    ob.unobserve(el);
   })
  },{threshold:.14,rootMargin:"0px 0px -2% 0px"});
@@ -416,6 +351,13 @@ const musicPulse={energy:0,beat:0};
  else if(reduce.addListener)reduce.addListener(()=>{if(reduce.matches)abortPending();sync()});
 })();
 
+
+// Direct portfolio demo links. Only a local analytics event; no transmission.
+document.addEventListener("click",e=>{
+ const link=e.target.closest?.("a[data-demo-project]");
+ if(!link||e.defaultPrevented||e.button!==0||!(/^[0-5]$/.test(link.dataset.demoProject)))return;
+ (window.dataLayer=window.dataLayer||[]).push({event:"hant_demo_click",site_language:lang,project_id:link.dataset.demoProject});
+});
 // Project slideshow only manipulates the decorative screens, not the portfolio selection.
 (function popHeroPreview(){
  const next=$("#pop-preview-next"),pause=$("#pop-preview-pause"),label=$("#pop-preview-name"),art=$("#pop-hero-art");

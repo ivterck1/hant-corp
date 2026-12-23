@@ -263,3 +263,6 @@ html[lang=fr] .pop-headline span:last-child{font-size:.88em}
 #sound .music-prices p,#sound .music-prices small{color:#fff}
 #sound .music-prices a{color:white}
 @media(max-width:767px){.footer.shell{width:100%;max-width:none}}
+/* Portfolio covers act as direct links; no selected card or duplicate preview. */
+.project-group-options a.work-option:hover,.project-group-options a.work-option:focus-visible{background:var(--yellow);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.project-group-options a.work-option:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
