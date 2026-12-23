@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.4
+# HANT CORP / Pulso 99 — borrador 0.5
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -13,7 +13,7 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 - js/site.js: navegación, ES/EN/FR, selección de proyectos, WhatsApp, nave acompañante y reproductores multimedia.
 - demos/: tres conceptos originales seleccionables en el portafolio (Casa Loma, Ruta Centro y Patios), con vista previa y enlace a su demo.
 - img/: recursos originales generados con IA, optimizados en WebP. El portafolio utiliza capturas ligeras en WebP de Mireka Café, El Cangrejo Cevichero y SUSHI NGADA, con enlaces a los sitios de prueba originales.
-- audio/ y video/: canción y videoclip completos de Come a Little Closer – Baila Conmigo, proporcionados por el usuario.
+- audio/ y video/: ocho canciones completas y el videoclip de Come a Little Closer – Baila Conmigo, proporcionados por el usuario.
 - fonts/: subconjuntos WOFF locales de Montserrat y Space Grotesk (tipografías open source).
 - robots.txt y meta robots bloquean indexación mientras se revisa el borrador.
 
@@ -24,7 +24,7 @@ La nave low-poly acompaña el desplazamiento de la página, se reduce al salir d
 Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página.
 
 ## Música
-Escucha la canción completa Come a Little Closer – Baila Conmigo (ivterck). La portada procede del MP3 original. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.
+Catálogo de ocho canciones completas de ivterck con una lista de reproducción y un único reproductor. Cada pista se carga solo al solicitarla. Se conservan las portadas incluidas en los MP3; Siete años utiliza una ficha tipográfica porque el M4A no incluye portada y se convirtió a MP3 por compatibilidad. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.
 
 ## Antes de producción
 - Confirmar dominio y hosting; el repositorio GitHub y Pages ya están configurados para pruebas.
