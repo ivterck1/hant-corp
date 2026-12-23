@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.3
+# HANT CORP / Pulso 99 — borrador 0.4
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -19,6 +19,9 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 
 ## Nave
 La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento.
+
+## Efectos de sección
+Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página.
 
 ## Música
 Escucha la canción completa Come a Little Closer – Baila Conmigo (ivterck). La portada procede del MP3 original. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.

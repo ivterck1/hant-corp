@@ -13,7 +13,7 @@ fr:{general:"Bonjour HANT CORP, je souhaite découvrir vos services créatifs.",
 };
 let lang="es", currentProject=0;
 function selectProject(i,announce=true){
- const p=projects[i]; if(!p)return; currentProject=i;
+ const p=projects[i]; if(!p)return; const changed=currentProject!==i; currentProject=i;
  const n={es:0,en:1,fr:2}[lang],preview=$("#project-preview"),frame=$("#project-frame");
  preview.alt={es:"Vista de la página ",en:"Preview of ",fr:"Aperçu de "}[lang]+p.name;
  preview.hidden=Boolean(p.concept);frame.hidden=!p.concept;
@@ -27,7 +27,7 @@ function selectProject(i,announce=true){
  }
  $("#project-image-link").setAttribute("aria-label",{es:"Abrir demostración de ",en:"Open demo for ",fr:"Ouvrir la démo de "}[lang]+p.name); $("#project-image-link").href=p.url; $("#project-link").href=p.url; $("#project-name").textContent=p.name; $("#project-kind").textContent=p.kind[n]; $("#project-desc").textContent=p.desc[n];
  $$(".work-option").forEach((el,j)=>{el.classList.toggle("active",j===i);el.setAttribute("aria-pressed",String(j===i));});
- if(announce)$("#project-announcement").textContent=p.name+" - "+p.kind[n];
+ if(announce){$("#project-announcement").textContent=p.name+" - "+p.kind[n]; if(changed)scanProject()}
 }
 function setLanguage(l){
  if(!["es","en","fr"].includes(l))return;lang=l;document.documentElement.lang=l;
@@ -48,8 +48,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 for(const sel of [".pulse-track","#visualizer"]){const box=$(sel);for(let i=0;i<56;i++){const b=document.createElement("i");b.style.setProperty("--h",Math.round(10+85*Math.abs(Math.sin(i*1.2)*Math.cos(i*.19)))+"%");b.style.setProperty("--delay",(-i*.04)+"s");box.appendChild(b)}}
 const audio=$("#audio"),visualizer=$("#visualizer");
 const videoDialog=$("#music-video-dialog"),video=$("#music-video"),videoOpen=$("#video-open");
-audio.addEventListener("play",()=>{visualizer.classList.add("playing");video.pause()});
-["pause","ended","error"].forEach(x=>audio.addEventListener(x,()=>visualizer.classList.remove("playing")));
+const soundStage=$(".sound-stage");
+audio.addEventListener("play",()=>{visualizer.classList.add("playing");soundStage.classList.add("music-playing");video.pause()});
+["pause","ended","error"].forEach(x=>audio.addEventListener(x,()=>{visualizer.classList.remove("playing");soundStage.classList.remove("music-playing")}));
 audio.addEventListener("error",()=>{$("#audio-status").textContent={es:"No se pudo reproducir la canción.",en:"Unable to play the song.",fr:"Impossible de lire la chanson."}[lang]});
 videoOpen.addEventListener("click",()=>{
  audio.pause();
@@ -104,6 +105,62 @@ const fitPreview=()=>previewWrap.style.setProperty("--preview-scale",previewWrap
 fitPreview();
 if("ResizeObserver"in window)new ResizeObserver(fitPreview).observe(previewWrap);
 else window.addEventListener("resize",fitPreview);
-if("IntersectionObserver"in window&&!reduce.matches){document.body.classList.add("ready");const ob=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");ob.unobserve(e.target)}}),{threshold:.05});$$(".reveal").forEach(e=>ob.observe(e))}
+// Motion system: each element animates once when it enters the viewport.
+// Content remains visible by default, even with JavaScript or motion disabled.
+function scanProject(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const sweep=$(".project-sweep");
+ if(!sweep?.animate)return;
+ sweep.getAnimations().forEach(a=>a.cancel());
+ sweep.animate([
+  {transform:"translate3d(-160%,0,0) skewX(-16deg)",opacity:0},
+  {transform:"translate3d(-48%,0,0) skewX(-16deg)",opacity:.66,offset:.28},
+  {transform:"translate3d(245%,0,0) skewX(-16deg)",opacity:0}
+ ],{duration:740,easing:"cubic-bezier(.22,.68,.25,1)"});
+}
+if("IntersectionObserver"in window&&!reduce.matches){
+ const groups=[
+  {selector:".section-head, .contact>div:first-child",kind:"title"},
+  {selector:".work-image",kind:"showcase"},
+  {selector:".feature-meta",kind:"rise"},
+  {selector:".project-group",kind:"stack"},
+  {selector:".essential, .custom-offers article",kind:"pricing"},
+  {selector:".cover-wrap",kind:"cover"},
+  {selector:".music-console",kind:"rise"},
+  {selector:".music-prices article",kind:"pricing"},
+  {selector:".process-list li",kind:"step"},
+  {selector:".contact-number",kind:"contact"}
+ ];
+ const ob=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   const el=entry.target;
+   el.classList.add("fx-seen");
+   if(el.dataset.fx==="showcase")scanProject();
+   ob.unobserve(el);
+  })
+ },{threshold:.14,rootMargin:"0px 0px -2% 0px"});
+ for(const group of groups){
+   $$(group.selector).forEach((el,i)=>{
+    el.dataset.fx=group.kind;
+    el.style.setProperty("--fx-delay",Math.min(i%3,2)*65+"ms");
+    ob.observe(el);
+   })
+ }
+}
+// Highlight only the relevant navigation entry; no layout changes or scroll interception.
+const navSections=$$("#nav a").map(a=>({link:a,section:$(a.getAttribute("href"))})).filter(x=>x.section);
+let navFrame=0;
+function updateNavHighlight(){
+ navFrame=0;
+ const line=Math.min(window.innerHeight*.38,210);
+ let active=null;
+ for(const item of navSections){const r=item.section.getBoundingClientRect();if(r.top<=line&&r.bottom>line)active=item}
+ navSections.forEach(({link})=>{if(active?.link===link)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current")});
+}
+function queueNavHighlight(){if(!navFrame)navFrame=requestAnimationFrame(updateNavHighlight)}
+window.addEventListener("scroll",queueNavHighlight,{passive:true});
+window.addEventListener("resize",queueNavHighlight,{passive:true});
+updateNavHighlight();
 
 
