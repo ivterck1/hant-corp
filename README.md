@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.6
+# HANT CORP / Pulso 99 — borrador 0.6.1
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 

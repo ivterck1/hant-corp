@@ -237,8 +237,8 @@ updateNavHighlight();
   const spread=initial?star.z:.76;
   star.x=(Math.random()-.5)*width*spread;
   star.y=(Math.random()-.5)*height*spread;
-  star.size=.52+Math.random()*.68;
-  star.brightness=.28+Math.random()*.46;
+  star.size=.68+Math.random()*.85;
+  star.brightness=.39+Math.random()*.59;
   star.color=Math.random()<.105?"255,8,127":Math.random()<.30?"187,202,226":"245,246,255";
   return star;
  }
@@ -254,15 +254,15 @@ updateNavHighlight();
    if(x<-16||x>width+16||y<-16||y>height+16){
     resetStar(star);x=cx+star.x/star.z;y=cy+star.y/star.z;
    }
-   const depth=1-star.z,alpha=star.brightness*(.47+depth*.53);
+   const depth=1-star.z,alpha=star.brightness*(.60+depth*.40);
    // Nearer points lengthen into thin motion streaks under acceleration.
-   const tail=star.z+(staticFrame?0:.006+boost*.054)*(0.5+depth);
+   const tail=star.z+(staticFrame?0:.006+boost*.067)*(0.5+depth);
    const tx=cx+star.x/tail,ty=cy+star.y/tail;
-   const radius=Math.min(1.5,star.size*(.68+depth*.53));
+   const radius=Math.min(1.8,star.size*(.72+depth*.68));
    ctx.fillStyle="rgba("+star.color+","+alpha.toFixed(3)+")";
    if(!staticFrame&&Math.hypot(x-tx,y-ty)>1.35){
-    ctx.strokeStyle="rgba("+star.color+","+(alpha*.60).toFixed(3)+")";
-    ctx.lineWidth=radius*.95;ctx.lineCap="round";
+    ctx.strokeStyle="rgba("+star.color+","+(alpha*.72).toFixed(3)+")";
+    ctx.lineWidth=Math.max(.85,radius*.95);ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
    }
    ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
@@ -275,7 +275,7 @@ updateNavHighlight();
   dpr=Math.min(window.devicePixelRatio||1,1.5);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const mobile=width<=767,count=Math.max(mobile?34:65,Math.min(mobile?52:118,Math.round(width*height/(mobile?11000:12500))));
+  const mobile=width<=767,count=Math.max(mobile?46:90,Math.min(mobile?70:150,Math.round(width*height/(mobile?8200:8500))));
   stars=Array.from({length:count},()=>resetStar({},true));
   draw(0,0,true);
  }
