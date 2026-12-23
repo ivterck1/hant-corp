@@ -59,6 +59,7 @@ function setLanguage(l){
  $$("[data-wa]").forEach(a=>a.href="https://wa.me/525531148654?text="+encodeURIComponent(messages[l][a.dataset.wa]||messages[l].general));
  selectProject(currentProject,false);
  refreshTrackText();
+ document.dispatchEvent(new Event("hant:language"));
  try{localStorage.setItem("hant-language",l)}catch{}
 }
 $$("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.lang)));
@@ -207,3 +208,119 @@ window.addEventListener("resize",queueNavHighlight,{passive:true});
 updateNavHighlight();
 
 
+
+// Spatial flight: a lightweight, non-interactive 3D-projected star field.
+// Only one canvas; independent of the document layout and existing scroll companion.
+(function initStarfield(){
+ const canvas=$("#travel-stars"),toggle=$("#star-toggle");
+ if(!canvas||!toggle)return;
+ let ctx;
+ try{ctx=canvas.getContext("2d",{alpha:true})}catch{return}
+ if(!ctx)return;
+ let width=0,height=0,dpr=1,stars=[],raf=0,last=0,impulse=0,lastScrollY=window.scrollY,scrollAt=0,scrollSign=0,heading=0;
+ let paused=false;
+ try{paused=localStorage.getItem("hant-stars-paused")==="1"}catch{}
+ const copy={
+  es:{pause:"Pausar estrellas",resume:"Animar estrellas",reduced:"Estrellas estáticas"},
+  en:{pause:"Pause stars",resume:"Animate stars",reduced:"Static stars"},
+  fr:{pause:"Mettre les étoiles en pause",resume:"Animer les étoiles",reduced:"Étoiles statiques"}
+ };
+ const running=()=>!paused&&!reduce.matches&&!document.hidden;
+ function updateToggle(){
+  const label=copy[lang]||copy.es;
+  toggle.textContent=reduce.matches?label.reduced:paused?label.resume:label.pause;
+  toggle.disabled=reduce.matches;
+ }
+ function resetStar(star,initial=false){
+  star.z=initial ? .20+Math.random()*.80 : .88+Math.random()*.12;
+  // Seed evenly in screen space. New stars emerge towards the vanishing point.
+  const spread=initial?star.z:.76;
+  star.x=(Math.random()-.5)*width*spread;
+  star.y=(Math.random()-.5)*height*spread;
+  star.size=.52+Math.random()*.68;
+  star.brightness=.28+Math.random()*.46;
+  star.color=Math.random()<.105?"255,8,127":Math.random()<.30?"187,202,226":"245,246,255";
+  return star;
+ }
+ function draw(dt,boost,staticFrame=false){
+  ctx.clearRect(0,0,width,height);
+  // Slow interstellar drift accelerates briefly on scroll. The vanishing
+  // point gently follows the direction of the companion ship.
+  const cx=width*.5,cy=height*(.46+heading*.045);
+  for(const star of stars){
+   if(!staticFrame)star.z-=(.034+boost*.21)*dt;
+   if(star.z<.085){resetStar(star)}
+   let x=cx+star.x/star.z,y=cy+star.y/star.z;
+   if(x<-16||x>width+16||y<-16||y>height+16){
+    resetStar(star);x=cx+star.x/star.z;y=cy+star.y/star.z;
+   }
+   const depth=1-star.z,alpha=star.brightness*(.47+depth*.53);
+   // Nearer points lengthen into thin motion streaks under acceleration.
+   const tail=star.z+(staticFrame?0:.006+boost*.054)*(0.5+depth);
+   const tx=cx+star.x/tail,ty=cy+star.y/tail;
+   const radius=Math.min(1.5,star.size*(.68+depth*.53));
+   ctx.fillStyle="rgba("+star.color+","+alpha.toFixed(3)+")";
+   if(!staticFrame&&Math.hypot(x-tx,y-ty)>1.35){
+    ctx.strokeStyle="rgba("+star.color+","+(alpha*.60).toFixed(3)+")";
+    ctx.lineWidth=radius*.95;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
+   }
+   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+  }
+ }
+ function size(){
+  // Cap resolution and particle budget for mobile GPUs and responsive Safari.
+  const rect=canvas.getBoundingClientRect();
+  width=Math.max(1,Math.round(rect.width));height=Math.max(1,Math.round(rect.height));
+  dpr=Math.min(window.devicePixelRatio||1,1.5);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const mobile=width<=767,count=Math.max(mobile?34:65,Math.min(mobile?52:118,Math.round(width*height/(mobile?11000:12500))));
+  stars=Array.from({length:count},()=>resetStar({},true));
+  draw(0,0,true);
+ }
+ function tick(now){
+  raf=0;
+  if(!running())return;
+  if(!last)last=now;
+  // Limit redraws to about 30 FPS and avoid jumps after a hidden tab.
+  if(now-last>=1000/30){
+   const dt=Math.min(.06,(now-last)/1000);last=now;
+   impulse*=Math.exp(-dt*3.5);
+   heading+=(scrollSign*Math.min(1,impulse)-heading)*Math.min(1,dt*4);
+   draw(dt,impulse);
+  }
+  raf=requestAnimationFrame(tick);
+ }
+ function sync(){
+  updateToggle();
+  if(running()){
+   if(!raf){last=0;raf=requestAnimationFrame(tick)}
+  }else{
+   if(raf)cancelAnimationFrame(raf);
+   raf=0;last=0;impulse=0;heading=0;draw(0,0,true);
+  }
+ }
+ function scrollBoost(){
+  const y=window.scrollY,now=performance.now(),delta=y-lastScrollY;
+  if(running()&&Math.abs(delta)>.5){
+   const elapsed=Math.min(80,Math.max(12,now-scrollAt));
+   impulse=Math.min(1.15,Math.max(impulse,Math.abs(delta)/elapsed*.68));
+   scrollSign=delta>0?1:-1;
+  }
+  lastScrollY=y;scrollAt=now;
+ }
+ canvas.hidden=false;toggle.hidden=false;document.body.classList.add("starfield-ready");
+ size();sync();
+ window.addEventListener("scroll",scrollBoost,{passive:true});
+ window.addEventListener("resize",size,{passive:true});
+ document.addEventListener("visibilitychange",sync);
+ document.addEventListener("hant:language",updateToggle);
+ if(reduce.addEventListener)reduce.addEventListener("change",sync);
+ else if(reduce.addListener)reduce.addListener(sync);
+ toggle.addEventListener("click",()=>{
+  paused=!paused;
+  try{localStorage.setItem("hant-stars-paused",paused?"1":"0")}catch{}
+  sync();
+ });
+})();

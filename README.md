@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.5
+# HANT CORP / Pulso 99 — borrador 0.6
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -21,7 +21,7 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento.
 
 ## Efectos de sección
-Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página.
+Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página. Fondo de estrellas 3D proyectadas sobre un solo canvas: movimiento suave, estelas y aceleración según el desplazamiento; 30 FPS aproximados y densidad reducida en móviles. El botón del pie permite pausar el movimiento, la preferencia del sistema de movimiento reducido mantiene las estrellas estáticas y la animación se detiene cuando la pestaña está oculta.
 
 ## Música
 Catálogo de ocho canciones completas de ivterck con una lista de reproducción y un único reproductor. Cada pista se carga solo al solicitarla. Se conservan las portadas incluidas en los MP3; Siete años utiliza una ficha tipográfica porque el M4A no incluye portada y se convirtió a MP3 por compatibilidad. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.

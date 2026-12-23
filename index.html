@@ -8,9 +8,10 @@
 <meta property="og:type" content="website"><meta property="og:title" content="HANT CORP | Diseño que se ve. Música que se siente.">
 <meta property="og:description" content="Estudio creativo independiente: diseño web y música personalizada con IA.">
 <link rel="icon" href="img/favicon.png" type="image/png"><link rel="preload" href="fonts/brand.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="img/nave.webp" as="image"><link rel="stylesheet" href="css/site.css?v=05"><script src="js/site.js?v=05" defer></script>
+<link rel="preload" href="img/nave.webp" as="image"><link rel="stylesheet" href="css/site.css?v=06"><script src="js/site.js?v=06" defer></script>
 </head>
 <body>
+<canvas id="travel-stars" class="travel-stars" aria-hidden="true" hidden></canvas>
 <a class="skip" href="#main" data-t="skip">Saltar al contenido</a>
 <header class="header"><div class="shell header-inner">
 <a href="#inicio" class="small-logo" aria-label="HANT CORP">HANT<span>/</span>CORP</a>
@@ -53,7 +54,7 @@
 <section class="section shell reveal" id="proceso"><div class="section-head"><div><p class="section-kicker" data-t="process">PROCESO</p><h2 data-t="processTitle">De la idea al resultado.</h2></div></div><ol class="process-list"><li><h3 data-t="p1">Cuéntanos tu idea.</h3><p data-t="p1d">Conocemos tu negocio, objetivo y estilo.</p></li><li><h3 data-t="p2">Definimos el alcance.</h3><p data-t="p2d">Acordamos precio, tiempos y propuesta creativa.</p></li><li><h3 data-t="p3">Creamos y entregamos.</h3><p data-t="p3d">Revisamos contigo el resultado antes de concluir.</p></li></ol></section>
 <section class="section shell contact reveal" id="contacto"><div><p class="section-kicker" data-t="contact">CONTACTO</p><h2 data-t="contactTitle">Hagamos algo diferente.</h2><p data-t="contactCopy">Cuéntanos qué quieres crear. Trabajamos con proyectos en todo México.</p><a class="button primary" data-wa="general" href="https://wa.me/525531148654" target="_blank" rel="noopener"><span data-t="quote">Cotiza por WhatsApp</span> ↗</a></div><div class="contact-number">+52 55<br>3114 8654</div></section>
 </main>
-<footer class="shell footer"><a class="small-logo" href="#inicio">HANT<span>/</span>CORP</a><span data-t="studio">Estudio creativo independiente en México</span><a href="#inicio" data-t="backTop">Volver al inicio ↑</a></footer>
+<footer class="shell footer"><a class="small-logo" href="#inicio">HANT<span>/</span>CORP</a><span data-t="studio">Estudio creativo independiente en México</span><div class="footer-links"><button id="star-toggle" class="star-toggle" type="button" hidden>Pausar estrellas</button><a href="#inicio" data-t="backTop">Volver al inicio ↑</a></div></footer>
 <a class="floating-wa" href="https://wa.me/525531148654" data-wa="general" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp"><span aria-hidden="true">✆</span> WhatsApp</a>
 <div class="scroll-ship" id="scroll-ship" aria-hidden="true"><img src="img/nave.webp" alt="" width="900" height="600" fetchpriority="high"></div>
 <dialog id="music-video-dialog" class="music-video-dialog" aria-labelledby="music-video-title">
