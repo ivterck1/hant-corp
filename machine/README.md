@@ -1,11 +1,13 @@
-# HANT MACHINE — v0.1 (ambiente de pruebas)
+# HANT MACHINE 2.0 (test)
 
-Tercera propuesta visual de HANT CORP. La carpeta es independiente de Pulso 99 y POP.
+Navigation is room-based and respects URL fragments and back/forward navigation.
+- Entry: cinematic image (workshop.webp), independent live headline and CTAs. The hidden video element is ready for a genuine Flow video, intentionally no network request yet.
+- Portfolio: real screenshots in the physical machine screen, six selectable projects, one direct demo link.
+- Configurator: existing real web/music quote form, approved package conditions below it.
+- Sound: all eight tracks, turntable, playlist, video, mini player, stable dock.
+- Contact: WhatsApp, phone, process, FAQ. ES/EN/FR and noindex retained.
 
-- El hero usa una fotografía industrial original generada con IA, optimizada a WebP, y la pantalla contiene las capturas reales de tres demos. Cuatro paneles CSS se ensamblan secuencialmente. Hay controles de avance, pausa y un enlace a la demo actual; la animación se suspende fuera de pantalla y respeta la preferencia de movimiento reducido.
-- La máquina física es una imagen estática en esta primera versión; la animación está en la pantalla. Puede evolucionar a un video Flow con cámara fija y movimiento mecánico, conservando la pantalla como capa web real.
-- Conserva seis proyectos, ocho canciones, videoclip, visualizador, vinilo, reproductor y dock estables; usa el mismo cotizador, precios y WhatsApp.
-- Tres idiomas con páginas reales y conmutador en vivo. Las páginas de prueba conservan noindex,nofollow.
-- `python machine/build.py` regenera las páginas y los scripts desde la base POP aprobada. `machine.css` contiene el sistema visual de MACHINE. No ejecutar el generador POP para aplicar ajustes MACHINE.
+Version 1 is retained in repository history. Shared assets and POP/Pulso files are unchanged.
+To add Flow later, set an actual MP4 source on #entry-video and choose appropriate responsive sources; keep the still as poster. 
 
-Assets compartidos: ../img, ../audio, ../video, ../pulse, ../fonts, ../js, ../css y la fuente display de POP.
+The old build.py is the v1 generator; do not run it on v2. The three HTML documents and scenes.css/scenes.js are the current source of truth.
