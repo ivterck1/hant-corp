@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.2
+# HANT CORP / Pulso 99 — borrador 0.3
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -10,15 +10,15 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 ## Estructura
 - index.html: portada y secciones WEB, SOUND, proyectos, proceso y contacto.
 - css/site.css: estilos responsivos, animación y reducción de movimiento.
-- js/site.js: navegación, ES/EN/FR, selección de proyectos, WhatsApp, vuelo opcional y reproductores multimedia.
-- demos/: tres sitios conceptuales independientes de la versión inicial, conservados como archivo de trabajo.
+- js/site.js: navegación, ES/EN/FR, selección de proyectos, WhatsApp, nave acompañante y reproductores multimedia.
+- demos/: tres conceptos originales seleccionables en el portafolio (Casa Loma, Ruta Centro y Patios), con vista previa y enlace a su demo.
 - img/: recursos originales generados con IA, optimizados en WebP. El portafolio utiliza capturas ligeras en WebP de Mireka Café, El Cangrejo Cevichero y SUSHI NGADA, con enlaces a los sitios de prueba originales.
 - audio/ y video/: canción y videoclip completos de Come a Little Closer – Baila Conmigo, proporcionados por el usuario.
 - fonts/: subconjuntos WOFF locales de Montserrat y Space Grotesk (tipografías open source).
 - robots.txt y meta robots bloquean indexación mientras se revisa el borrador.
 
 ## Nave
-La nave es una imagen low-poly animada en CSS, no un modelo 3D real. Pilotar es opcional: flechas/WASD en escritorio; arrastrar en móvil. Al acercarte a un destino WEB/SOUND, navegas a esa sección. El diálogo se puede cerrar sin completar el vuelo; movimiento ambiental se desactiva mediante la preferencia de reducción de movimiento.
+La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento.
 
 ## Música
 Escucha la canción completa Come a Little Closer – Baila Conmigo (ivterck). La portada procede del MP3 original. El video completo se abre en un diálogo y se carga a petición; la música se pausa cuando comienza el video. El visualizador es una animación estética, no un análisis espectral real.
