@@ -344,6 +344,123 @@ updateNavHighlight();
 
 
 
+// Music-responsive spectrum. Pre-analyzed PCM from the eight original MP3s;
+// use the native audio clock, so seeking and playback-rate changes stay aligned.
+// No AudioContext is needed and the audio signal is never intercepted.
+const musicPulse={energy:0,beat:0};
+(function initMusicPulse(){
+ const button=$("#pulse-toggle"),label=$("#pulse-label");
+ if(!button||!label)return;
+ const boxes=[$(".pulse-track"),visualizer].map(el=>({el,bars:Array.from(el.children),visible:true}));
+ const cache=new Map();
+ let enabled=true,pending=null,frame=0,last=0,waiting=true,live=false;
+ try{enabled=localStorage.getItem("hant-music-pulse")!=="0"}catch{}
+ const copies={
+  es:{label:"Pulso musical",static:"Pulso estático",on:"Desactivar efectos musicales",off:"Activar efectos musicales"},
+  en:{label:"Music pulse",static:"Static pulse",on:"Disable music effects",off:"Enable music effects"},
+  fr:{label:"Pulsation musicale",static:"Pulsation statique",on:"Désactiver les effets musicaux",off:"Activer les effets musicaux"}
+ };
+ function updateLabel(){
+  const c=copies[lang]||copies.es,allowed=enabled&&!reduce.matches;
+  button.setAttribute("aria-pressed",String(allowed));
+  button.disabled=reduce.matches;
+  label.textContent=reduce.matches?c.static:c.label;
+  button.title=reduce.matches?c.static:allowed?c.on:c.off;
+ }
+ function eligible(){
+  return enabled&&!reduce.matches&&!document.hidden&&!audio.paused&&!audio.ended&&!audio.seeking&&!waiting&&audio.readyState>=2;
+ }
+ function reset(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;last=0;musicPulse.energy=0;musicPulse.beat=0;
+  if(!live)return;
+  live=false;
+  for(const box of boxes)box.el.classList.remove("reacting");
+  soundStage.classList.remove("pulse-live");
+  soundStage.style.removeProperty("--pulse-glow");
+ }
+ function abortPending(){
+  if(pending){pending.controller.abort();pending=null}
+ }
+ function dataFor(slug){return cache.get(slug)}
+ function requestData(){
+  const slug=tracks[currentTrack].slug;
+  if(dataFor(slug))return;
+  if(pending?.slug===slug)return;
+  abortPending();
+  const controller=new AbortController(),job={slug,controller};pending=job;
+  fetch("pulse/"+slug+".bin?v=1",{signal:controller.signal}).then(r=>{
+   if(!r.ok)throw Error("Pulse data unavailable");return r.arrayBuffer();
+  }).then(buffer=>{
+   if(pending!==job)return;
+   const bytes=new Uint8Array(buffer),fps=bytes[4],bands=bytes[5],stride=bands+2;
+   if(bytes.length<8+stride||String.fromCharCode(...bytes.subarray(0,4))!=="HPS1"||fps!==20||bands!==24||(bytes.length-8)%stride)throw Error("Invalid pulse data");
+   cache.set(slug,{bytes,fps,bands,stride,count:(bytes.length-8)/stride});
+   pending=null;sync();
+  }).catch(()=>{if(pending===job){pending=null;reset()}});
+ }
+ function render(now){
+  frame=0;
+  const data=dataFor(tracks[currentTrack].slug);
+  if(!eligible()||!data){reset();return}
+  if(!last||now-last>=32){
+   const dt=last?Math.min(.12,(now-last)/1000):.04;last=now;
+   const pos=Math.min(data.count-1,Math.max(0,audio.currentTime*data.fps));
+   const a=Math.floor(pos),b=Math.min(data.count-1,a+1),fraction=pos-a;
+   const sample=i=>(data.bytes[8+a*data.stride+i]*(1-fraction)+data.bytes[8+b*data.stride+i]*fraction)/255;
+   const bass=sample(data.bands),energy=sample(data.bands+1);
+   // Short, damped accents: stars surge gently instead of flashing.
+   musicPulse.energy+=(energy-musicPulse.energy)*Math.min(1,dt*6);
+   musicPulse.beat+=(bass-musicPulse.beat)*Math.min(1,dt*(bass>musicPulse.beat?13:5));
+   for(const box of boxes){
+    if(!box.visible)continue;
+    const count=box.bars.length;
+    for(let i=0;i<count;i++){
+     // Mirrored bass-to-treble spectrum: low frequencies meet in the center.
+     const distance=Math.abs((i-(count-1)/2)/((count-1)/2));
+     const index=distance*(data.bands-1),lo=Math.floor(index),hi=Math.min(data.bands-1,lo+1);
+     const amplitude=sample(lo)*(1-(index-lo))+sample(hi)*(index-lo);
+     const level=.055+amplitude*.9;
+     box.bars[i].style.setProperty("--level",level.toFixed(3));
+     box.bars[i].style.setProperty("--level-opacity",(.22+amplitude*.75).toFixed(2));
+    }
+    box.el.classList.add("reacting");
+    if(box.el===visualizer)soundStage.style.setProperty("--pulse-glow",(.04+musicPulse.energy*.15).toFixed(3));
+   }
+   live=true;soundStage.classList.add("pulse-live");
+  }
+  frame=requestAnimationFrame(render);
+ }
+ function sync(){
+  updateLabel();
+  if(!eligible()){reset();return}
+  if(!dataFor(tracks[currentTrack].slug)){reset();requestData();return}
+  if(!frame)frame=requestAnimationFrame(render);
+ }
+ if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{for(const e of entries){const box=boxes.find(x=>x.el===e.target);if(box)box.visible=e.isIntersecting}});
+  for(const box of boxes){box.visible=false;observer.observe(box.el)}
+ }
+ button.hidden=false;updateLabel();
+ button.addEventListener("click",()=>{
+  enabled=!enabled;
+  try{localStorage.setItem("hant-music-pulse",enabled?"1":"0")}catch{}
+  if(!enabled)abortPending();
+  sync();
+ });
+ audio.addEventListener("play",()=>{waiting=audio.readyState<2;if(enabled&&!reduce.matches&&!document.hidden)requestData();sync()});
+ audio.addEventListener("playing",()=>{waiting=false;sync()});
+ for(const event of ["waiting","seeking","pause","ended","error","emptied"]){
+  audio.addEventListener(event,()=>{waiting=true;reset();if(event!=="waiting"&&event!=="seeking")abortPending()});
+ }
+ audio.addEventListener("seeked",()=>{waiting=audio.readyState<2;sync()});
+ audio.addEventListener("canplay",()=>{if(!audio.paused){waiting=false;sync()}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)abortPending();sync()});
+ document.addEventListener("hant:language",updateLabel);
+ if(reduce.addEventListener)reduce.addEventListener("change",()=>{if(reduce.matches)abortPending();sync()});
+ else if(reduce.addListener)reduce.addListener(()=>{if(reduce.matches)abortPending();sync()});
+})();
+
 // Spatial flight: a lightweight, non-interactive 3D-projected star field.
 // Only one canvas; independent of the document layout and existing scroll companion.
 (function initStarfield(){
@@ -378,20 +495,21 @@ updateNavHighlight();
   return star;
  }
  function draw(dt,boost,staticFrame=false){
+  const rhythm=staticFrame?0:musicPulse.beat,energy=staticFrame?0:musicPulse.energy;
   ctx.clearRect(0,0,width,height);
   // Slow interstellar drift accelerates briefly on scroll. The vanishing
   // point gently follows the direction of the companion ship.
   const cx=width*.5,cy=height*(.46+heading*.045);
   for(const star of stars){
-   if(!staticFrame)star.z-=(.034+boost*.21)*dt;
+   if(!staticFrame)star.z-=(.034+boost*.21+rhythm*.075)*dt;
    if(star.z<.085){resetStar(star)}
    let x=cx+star.x/star.z,y=cy+star.y/star.z;
    if(x<-16||x>width+16||y<-16||y>height+16){
     resetStar(star);x=cx+star.x/star.z;y=cy+star.y/star.z;
    }
-   const depth=1-star.z,alpha=star.brightness*(.60+depth*.40);
+   const depth=1-star.z,alpha=Math.min(.97,star.brightness*(.60+depth*.40)*(1+energy*.16));
    // Nearer points lengthen into thin motion streaks under acceleration.
-   const tail=star.z+(staticFrame?0:.006+boost*.067)*(0.5+depth);
+   const tail=star.z+(staticFrame?0:.006+boost*.067+rhythm*.025)*(0.5+depth);
    const tx=cx+star.x/tail,ty=cy+star.y/tail;
    const radius=Math.min(1.8,star.size*(.72+depth*.68));
    ctx.fillStyle="rgba("+star.color+","+alpha.toFixed(3)+")";
