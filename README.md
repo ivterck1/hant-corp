@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.7
+# HANT CORP / Pulso 99 — borrador 0.8
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -19,6 +19,9 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 
 ## Nave
 La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Al llegar al footer desacelera, crece, se dirige a su estación y permanece anclada en el arco final; al subir vuelve a despegar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento.
+
+## Navegación móvil
+Menú de pantalla completa con transición descendente, tipografía editorial, accesos directos a inicio/contacto y cotización por WhatsApp. El encabezado conserva su color y selector ES/EN/FR. Se cierra al seleccionar una sección o pulsar Escape, bloquea el fondo mientras está abierto y respeta la preferencia de movimiento reducido. La navegación de escritorio se conserva.
 
 ## Efectos de sección
 Animaciones de entrada individuales, barrido del portafolio al seleccionarlo, líneas de acento en paquetes y proceso y luz del reproductor mientras el audio está activo. Los efectos son decorativos, no bloquean el contenido, y respetan la reducción de movimiento. El header y theme-color coinciden con el fondo de la página. Fondo de estrellas 3D proyectadas sobre un solo canvas: movimiento suave, estelas y aceleración según el desplazamiento; 30 FPS aproximados y densidad reducida en móviles. El botón del pie permite pausar el movimiento, la preferencia del sistema de movimiento reducido mantiene las estrellas estáticas y la animación se detiene cuando la pestaña está oculta.
