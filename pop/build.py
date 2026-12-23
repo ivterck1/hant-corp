@@ -1,0 +1,93 @@
+"""Recreate POP previews from the approved root pages. Run from any directory."""
+from pathlib import Path
+from lxml import html, etree
+import re, json
+root=Path(__file__).resolve().parent.parent
+out=root/'pop'
+src=(root/'js/site.js').read_text()
+# Preserve interactive features but omit Pulso 99's spatial flight and stars.
+src=src[:src.index('// Decorative scrolling companion.')]+'''const reduce=matchMedia("(prefers-reduced-motion: reduce)");\n'''+src[src.index('function fitPreview()'):src.index('// Spatial flight:')]
+src=src.replace('for(const sel of [".pulse-track","#visualizer"])','for(const sel of ["#visualizer"])').replace('[$(".pulse-track"),visualizer]','[visualizer]')
+src=re.sub(r'"(img/|audio/|pulse/|demos/)',r'"../\1',src)
+src=src.replace('localStorage.getItem("hant-music-pulse")','localStorage.getItem("hant-pop-music-pulse")').replace('localStorage.setItem("hant-music-pulse"','localStorage.setItem("hant-pop-music-pulse"')
+# Additional translated POP-specific labels.
+src=src.replace('en:{desktopView:', 'en:{popHead1:"WEB DESIGN",popHead2:"THAT WON’T GO",popHead3:"UNNOTICED.",popSub:"Landing pages and websites that surprise.",popCTA:"Get a website quote",popWork:"View projects",popAlt:"Visual composition of a website on a laptop and phone",popMainLabel:"Creative studio in Mexico",popVariant:"View Pulso 99",desktopView:')
+src=src.replace('fr:{desktopView:', 'fr:{popHead1:"DES SITES WEB",popHead2:"QUI NE PASSENT",popHead3:"PAS INAPERÇUS.",popSub:"Landing pages et sites web qui surprennent.",popCTA:"Devis pour mon site",popWork:"Voir les projets",popAlt:"Composition visuelle d’un site sur ordinateur et téléphone",popMainLabel:"Studio créatif au Mexique",popVariant:"Voir Pulso 99",desktopView:')
+# Update descriptive alternative text while preserving the live language switch.
+src=src.replace('selectProject(currentProject,false);\n refreshTrackText();','selectProject(currentProject,false);\n const heroArt=$("#pop-hero-art");if(heroArt)heroArt.alt=l==="es"?"Composición visual de un sitio web en computadora y celular":dictionary[l].popAlt;\n refreshTrackText();')
+# Add optional screen work carousel: visual previews only, no external navigations.
+src+=(out/'hero-preview.js').read_text()
+(out/'site.js').write_text(src)
+seo=(root/'js/seo.js').read_text().replace('https://ivterck1.github.io/hant-corp/','https://ivterck1.github.io/hant-corp/pop/').replace('Nave espacial retro de HANT CORP','Diseño web de HANT CORP en laptop y celular').replace('HANT CORP retro spaceship','HANT CORP web design on laptop and phone').replace('Vaisseau spatial rétro de HANT CORP','Design web HANT CORP sur ordinateur et téléphone')
+(out/'seo.js').write_text(seo)
+locales={
+'es': ['DISEÑO WEB','QUE NO PASA','DESAPERCIBIDO.','Landing pages y sitios web que sorprenden.','Cotiza tu sitio','Ver proyectos','Composición visual de un sitio web en computadora y celular','Estudio creativo en México','Ver Pulso 99'],
+'en': ['WEB DESIGN','THAT WON’T GO','UNNOTICED.','Landing pages and websites that surprise.','Get a website quote','View projects','Visual composition of a website on a laptop and phone','Creative studio in Mexico','View Pulso 99'],
+'fr': ['DES SITES WEB','QUI NE PASSENT','PAS INAPERÇUS.','Landing pages et sites web qui surprennent.','Devis pour mon site','Voir les projets','Composition visuelle d’un site sur ordinateur et téléphone','Studio créatif au Mexique','Voir Pulso 99'],
+}
+names=['popHead1','popHead2','popHead3','popSub','popCTA','popWork','popAlt','popMainLabel','popVariant']
+for lang, filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
+ page=html.parse(str(root/filename)).getroot()
+ head=page.find('head')
+ for x in page.xpath('//*[@src or @href or @data-src or @data-poster]'):
+  for attr in ['src','href','data-src','data-poster']:
+   v=x.get(attr,'')
+   if v.startswith(('img/','audio/','video/','fonts/','demos/','css/','js/')):x.set(attr,'../'+v)
+ for x in head.xpath('./link[@href="../img/nave.webp"]'):x.getparent().remove(x)
+ for x in head.xpath('./meta[@name="color-scheme" or @name="theme-color"]'):
+  x.set('content','light' if x.get('name')=='color-scheme' else '#fdfbf4')
+ for script in head.xpath('./script[@src]'):
+  s=script.get('src')
+  if s.startswith('../js/site.js'):script.set('src','site.js?v=1')
+  if s.startswith('../js/seo.js'):script.set('src','seo.js?v=1')
+ # POP stylesheet is loaded after shared styling. Shared assets stay at the root.
+ etree.SubElement(head,'link',rel='stylesheet',href='pop.css?v=1')
+ etree.SubElement(head,'link',rel='preload',href='display.woff',attrib={'as':'font','type':'font/woff','crossorigin':''})
+ etree.SubElement(head,'link',rel='preload',href='hero.webp',attrib={'as':'image','fetchpriority':'high'})
+ for x in head.xpath('./link[@rel="canonical" or @rel="alternate"]|./meta[@property="og:url"]'):
+  attr='href' if x.tag=='link' else 'content'
+  x.set(attr,x.get(attr).replace('/hant-corp/','/hant-corp/pop/'))
+ for x in head.xpath('./meta[@property="og:image" or @name="twitter:image"]'):x.set('content','https://ivterck1.github.io/hant-corp/pop/hero.webp')
+ for x in head.xpath('./meta[@property="og:image:width" or @property="og:image:height" or @property="og:image:alt" or @name="twitter:image:alt"]'):
+  x.set('content',str(1200 if x.get('property')=='og:image:width' else 900 if x.get('property')=='og:image:height' else locales[lang][6]))
+ schema=page.get_element_by_id('hant-schema')
+ schema.text=schema.text.replace('/hant-corp/','/hant-corp/pop/')
+ for selector in ['travel-stars','scroll-ship','footer-flight','star-toggle']:
+  e=page.get_element_by_id(selector);e.getparent().remove(e)
+ hero=page.get_element_by_id('inicio')
+ for child in list(hero):hero.remove(child)
+ hero.set('class','hero pop-hero')
+ d={k:v for k,v in zip(names,locales[lang])}
+ def tx(key,tag='span'):
+  e=etree.Element(tag,attrib={'data-t':key,'data-es':dict(zip(names,locales['es']))[key]});e.text=d[key];return e
+ layout=etree.SubElement(hero,'div',attrib={'class':'pop-hero-grid'})
+ copy=etree.SubElement(layout,'div',attrib={'class':'pop-copy'})
+ copy.append(tx('popMainLabel','p'));copy[-1].set('class','pop-studio')
+ title=etree.SubElement(copy,'h1',attrib={'class':'pop-headline'})
+ for key in names[:3]:title.append(tx(key))
+ copy.append(tx('popSub','p'));copy[-1].set('class','hero-sub')
+ acts=etree.SubElement(copy,'div',attrib={'class':'hero-actions'})
+ a=etree.SubElement(acts,'a',attrib={'class':'button primary quote-shortcut','href':'#cotizador','data-quote-mode':'web'})
+ a.append(tx('popCTA'));a[-1].tail=' ↗'
+ a=etree.SubElement(acts,'a',attrib={'class':'pop-text-link','href':'#proyectos'});a.append(tx('popWork'));a[-1].tail=' ↘'
+ visual=etree.SubElement(layout,'div',attrib={'class':'pop-visual'})
+ artwork=etree.SubElement(visual,'div',attrib={'class':'pop-artwork'})
+ etree.SubElement(artwork,'img',attrib={'id':'pop-hero-art','src':'hero.webp','alt':d['popAlt'],'width':'1200','height':'900','fetchpriority':'high','decoding':'async'})
+ # Real project screenshots are projected into the device screens on request / auto rotation.
+ for kind in ['desktop','mobile']:
+  screen=etree.SubElement(artwork,'div',attrib={'class':'pop-screen '+kind,'aria-hidden':'true','hidden':''})
+  etree.SubElement(screen,'img',attrib={'alt':'','decoding':'async'})
+ controls=etree.SubElement(visual,'div',attrib={'class':'pop-preview-controls'})
+ btn=etree.SubElement(controls,'button',attrib={'type':'button','id':'pop-preview-next'})
+ btn.text={'es':'Siguiente diseño ↗','en':'Next design ↗','fr':'Design suivant ↗'}[lang]
+ pause=etree.SubElement(controls,'button',attrib={'type':'button','id':'pop-preview-pause','aria-pressed':'false'})
+ pause.text={'es':'Pausar','en':'Pause','fr':'Pause'}[lang]
+ name=etree.SubElement(controls,'span',attrib={'id':'pop-preview-name','aria-live':'off'})
+ name.text='HANT CORP'
+ # Portfolio selector becomes poster-like six-image grid above the selected project preview.
+ work=page.xpath('//div[@class="work-layout"]')[0]
+ work.insert(0,work.xpath('./div[@class="work-selector"]')[0])
+ # Add direct compare link just to footer; no changes to the original root.
+ footer=page.xpath('//div[@class="footer-links"]')[0]
+ a=etree.SubElement(footer,'a',href='../'+('' if lang=='es' else filename));a.append(tx('popVariant'))
+ (out/filename).write_text(html.tostring(page,encoding='unicode',method='html',doctype='<!doctype html>')+'\n')
