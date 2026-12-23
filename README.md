@@ -1,4 +1,4 @@
-# HANT CORP / Pulso 99 — borrador 0.12
+# HANT CORP / Pulso 99 — borrador 0.13
 
 Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publicar aún en producción.
 
@@ -15,7 +15,7 @@ Landing estática de pruebas: https://ivterck1.github.io/hant-corp/ — No publi
 - img/: recursos originales generados con IA, optimizados en WebP. El portafolio utiliza capturas ligeras en WebP de Mireka Café, El Cangrejo Cevichero y SUSHI NGADA, con enlaces a los sitios de prueba originales.
 - audio/ y video/: ocho canciones completas y el videoclip de Come a Little Closer – Baila Conmigo, proporcionados por el usuario.
 - fonts/: subconjuntos WOFF locales de Montserrat y Space Grotesk (tipografías open source).
-- robots.txt y meta robots bloquean indexación mientras se revisa el borrador.
+- Meta robots noindex,nofollow en las tres versiones y demos; robots.txt permite rastreo para que los buscadores puedan leer noindex. No es un control de acceso.
 
 ## Nave
 La nave low-poly acompaña el desplazamiento de la página, se reduce al salir del hero y cambia su inclinación al subir o bajar. Al llegar al footer desacelera, crece, se dirige a su estación y permanece anclada en el arco final; al subir vuelve a despegar. Es decorativa y no contiene controles ni un minijuego. La preferencia de movimiento reducido desactiva el seguimiento. El salto al hiperespacio añade un impulso breve de 560–840 ms al seleccionar destinos del menú, enlaces de servicios del hero o volver al inicio: estelas más largas, aceleración del campo estelar y una cola de propulsión de la misma nave. No intercepta enlaces ni desplaza el foco; se cancela al navegar manualmente y respeta tanto la preferencia de movimiento reducido como la pausa de estrellas. La nave conserva el estacionamiento en el hero y el footer.
@@ -35,11 +35,18 @@ Catálogo de ocho canciones completas de ivterck con una lista de reproducción 
 ## Cotizador HANT QUOTE
 Cotizador accesible en ES/EN/FR con modalidades WEB y SOUND. Essential muestra un precio inicial desde $2,500 MXN; las funciones especiales, Signature y Experience se indican como pendientes de cotización sin inventar tarifas. La modalidad SOUND calcula el precio inicial de la canción ($50), canción con portada ($75) o canción con portada y video corto ($300), más $50 MXN por cada bloque adicional de 3 revisiones. Las 3 revisiones habituales permanecen incluidas. Incluye objetivo, características, idioma de canción, género y detalles opcionales, resumen en vivo y vista previa del mensaje. La CTA abre WhatsApp con texto preconfigurado; no cobra, envía automáticamente ni almacena datos en un servidor. Los enlaces directos existentes de WhatsApp se conservan. El selector de revisiones admite 0–99 bloques y valida cantidades inválidas.
 
+## SEO, GEO, AEO y medición
+- Tres páginas estáticas localizadas (index.html, en.html, fr.html): canonical propio, hreflang recíproco, títulos, descripciones, Open Graph y Twitter, JSON-LD Organization, WebSite, WebPage y Service con precios iniciales confirmados. Cambiar idioma actualiza la URL y el contenido sin recargar.
+- FAQ de diez preguntas, agrupadas por servicio, precios, tiempos, cobertura, pagos y proceso. El contenido es visible y no promete resultados enriquecidos.
+- Para regenerar traducciones y metadatos: python tools/build-locales.py (Python lxml + Node). Editar index.html, js/site.js, js/quote.js y js/seo.js como fuentes. No editar en.html/fr.html a mano.
+- js/analytics.js prepara dataLayer local: hant_whatsapp_click, hant_quote_open, hant_quote_start, hant_quote_whatsapp_click, hant_demo_click, hant_phone_click, hant_audio_play, hant_video_play, hant_faq_open y hant_language_change. No carga GA4/GTM ni transmite información. No registra textos de solicitud o datos personales ni confunde clics con ventas.
+- Estrategia y pasos de lanzamiento: tools/seo-plan.md; plantilla de sitemap pendiente de dominio definitivo (tools/sitemap.xml.template).
+
 ## Antes de producción
 - Confirmar dominio y hosting; el repositorio GitHub y Pages ya están configurados para pruebas.
 - Ampliar el portafolio autorizado y el catálogo cuando haya más recursos propios.
 - Añadir enlaces oficiales de redes y enlaces de pago reales si procede.
-- Configurar GA4, eventos de conversión, Search Console, canonical, Open Graph completo, sitemap, aviso de privacidad y liberar indexación. No existen aún IDs reales.
+- Configurar GA4/GTM con IDs reales, consentimiento cuando corresponda, Search Console, dominio definitivo en canonical/OG, tarjeta social dedicada, sitemap y aviso de privacidad; liberar indexación solo con autorización.
 - Verificar textos de traducción y el alcance comercial; HANT Essential incluye hasta 5 secciones, 2 rondas, un idioma, WhatsApp y redes, SEO básico; 50% anticipo, dominio/hosting independientes.
 - Validación final en dispositivos reales y aprobación antes de publicar.
 

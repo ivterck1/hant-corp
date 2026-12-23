@@ -1,2 +1,4 @@
+# Borrador: las páginas contienen noindex,nofollow.
+# Permitir el rastreo para que los buscadores puedan leer noindex.
 User-agent: *
-Disallow: /
+Disallow:
