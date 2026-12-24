@@ -9,6 +9,7 @@
  const main=document.querySelector('#main');
  const rooms=[
   {room:'entry',id:'inicio',es:'Inicio',en:'Home',fr:'Accueil'},
+  {room:'web',id:'web',es:'HANT WEB',en:'HANT WEB',fr:'HANT WEB'},
   {room:'portfolio',id:'proyectos',es:'Proyectos',en:'Projects',fr:'Projets'},
   {room:'configure',id:'cotizador',es:'Configura tu web',en:'Build your website',fr:'Configurez votre site'},
   {room:'sound',id:'sound',es:'HANT SOUND',en:'HANT SOUND',fr:'HANT SOUND'},
@@ -16,7 +17,7 @@
  ];
  const nextRoom=document.createElement('a');
  nextRoom.className='room-next';
- nextRoom.href='#proyectos';
+ nextRoom.href='#web';
  nextRoom.innerHTML='<span class="room-next-label"></span><strong class="room-next-name"></strong><span class="room-next-arrow" aria-hidden="true">↓</span>';
  main.append(nextRoom);
  const prevRoom=document.createElement('a');
