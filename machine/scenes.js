@@ -19,26 +19,45 @@
  nextRoom.href='#proyectos';
  nextRoom.innerHTML='<span class="room-next-label"></span><strong class="room-next-name"></strong><span class="room-next-arrow" aria-hidden="true">↓</span>';
  main.append(nextRoom);
+ const prevRoom=document.createElement('a');
+ prevRoom.className='room-prev';
+ prevRoom.href='#inicio';
+ prevRoom.innerHTML='<span class="room-prev-label"></span><strong class="room-prev-name"></strong><span class="room-prev-arrow" aria-hidden="true">↑</span>';
+ main.prepend(prevRoom);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let current='',transitionTimer=0,transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
- function nextInfo(){
+ function adjacentInfo(direction){
   const i=rooms.findIndex(r=>r.room===current);
-  return rooms[i+1]||null;
+  return i<0?null:rooms[i+direction]||null;
  }
- function updateNext(){
-  const next=nextInfo(),lang=document.documentElement.lang;
-  nextRoom.hidden=!next;
-  if(!next)return;
-  nextRoom.href='#'+next.id;
-  nextRoom.querySelector('.room-next-label').textContent=({es:'Siguiente',en:'Next',fr:'Suivant'})[lang]||'Siguiente';
-  nextRoom.querySelector('.room-next-name').textContent=next[lang]||next.es;
+ function updateBoundaries(){
+  const lang=document.documentElement.lang;
+  for(const [gate,direction,prefix,labels] of [
+   [nextRoom,1,'next',{es:'Siguiente',en:'Next',fr:'Suivant'}],
+   [prevRoom,-1,'prev',{es:'Anterior',en:'Previous',fr:'Précédent'}]
+  ]){
+   const adjacent=adjacentInfo(direction);
+   gate.hidden=!adjacent;
+   if(!adjacent)continue;
+   gate.href='#'+adjacent.id;
+   gate.querySelector('.room-'+prefix+'-label').textContent=labels[lang]||labels.es;
+   gate.querySelector('.room-'+prefix+'-name').textContent=adjacent[lang]||adjacent.es;
+  }
+ }
+ // The previous boundary is real scrollable content, but is just above the
+ // first scene frame when arriving from the menu or moving forward.
+ function roomStart(){return prevRoom.hidden?0:prevRoom.offsetHeight;}
+ function roomEnd(){
+  if(nextRoom.hidden)return document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  const boundaryY=nextRoom.getBoundingClientRect().top+window.scrollY;
+  return Math.max(roomStart(),boundaryY-document.documentElement.clientHeight);
  }
  function cancelTransition(){
   clearTimeout(transitionTimer);transitionTimer=0;
   transitioning=false;main.classList.remove('room-leaving');
  }
- function navigate(auto=false){
-  if(!auto)cancelTransition();
+ function navigate(direction=0){
+  if(!direction)cancelTransition();
   let id='inicio';try{id=decodeURIComponent(location.hash.slice(1)||'inicio')}catch{}
   const room=roomFor(id);
   const changed=current!==room;
@@ -47,7 +66,7 @@
   ignoreUntil=performance.now()+850;
   sections.forEach(section=>section.hidden=section.dataset.scene!==room);
   document.body.dataset.machineRoom=room;
-  updateNext();
+  updateBoundaries();
   document.querySelectorAll('#nav a[href^="#"]').forEach(a=>{
    if(roomFor(a.hash.slice(1))===room)a.setAttribute('aria-current','location');
    else a.removeAttribute('aria-current');
@@ -55,12 +74,15 @@
   const target=document.getElementById(id);
   const lead=sections.find(s=>s.dataset.scene===room);
   requestAnimationFrame(()=>{
-   if(target&&target!==lead&&id!=='main'&&id!=='contacto')target.scrollIntoView({block:'start',behavior:'instant'});
-   else if(changed||id==='inicio'||auto||id==='contacto')window.scrollTo({top:0,behavior:'instant'});
+   if(direction<0)window.scrollTo({top:roomEnd(),behavior:'instant'});
+   else if(direction>0)window.scrollTo({top:roomStart(),behavior:'instant'});
+   else if(target&&target!==lead&&id!=='main'&&id!=='contacto')target.scrollIntoView({block:'start',behavior:'instant'});
+   else if(changed||id==='inicio'||id==='contacto'||target===lead)window.scrollTo({top:roomStart(),behavior:'instant'});
    lastY=window.scrollY;
-   if(auto)requestAnimationFrame(()=>{
-    if(document.activeElement===nextRoom){
-     const heading=sections.find(section=>!section.hidden)?.querySelector('h1,h2');
+   if(direction)requestAnimationFrame(()=>{
+    if(document.activeElement===nextRoom||document.activeElement===prevRoom){
+     const visible=sections.filter(section=>!section.hidden);
+     const heading=visible[direction<0?visible.length-1:0]?.querySelector('h1,h2');
      if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
     }
     main.classList.remove('room-leaving');
@@ -75,63 +97,75 @@
    }else{video.pause();video.hidden=true;}
   }
  }
- function goNext(){
-  const next=nextInfo();
-  if(!next||transitioning)return;
+ function goAdjacent(direction){
+  const adjacent=adjacentInfo(direction);
+  if(!adjacent||transitioning)return;
   transitioning=true;
   main.classList.add('room-leaving');
   const advance=()=>{
    transitionTimer=0;
    // Keep browser back/forward navigation intact without an intermediate anchor jump.
-   history.pushState(null,'','#'+next.id);
-   navigate(true);
+   history.pushState(null,'','#'+adjacent.id);
+   navigate(direction);
   };
   if(motion.matches)advance();
   else transitionTimer=setTimeout(advance,180);
  }
- function atRoomEnd(){
-  if(transitioning||performance.now()<ignoreUntil||nextRoom.hidden)return false;
+ function canAdvance(){
+  if(transitioning||performance.now()<ignoreUntil)return false;
   if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]'))return false;
   if(document.activeElement?.matches('input,select,textarea,[contenteditable="true"]'))return false;
+  return true;
+ }
+ function atRoomEnd(){
+  if(!canAdvance()||nextRoom.hidden)return false;
   const rect=nextRoom.getBoundingClientRect();
   const height=document.documentElement.clientHeight;
-  return window.scrollY>10&&rect.top<=height-Math.min(100,rect.height*.6)&&rect.bottom>0;
+  return window.scrollY>roomStart()+10&&rect.top<=height-Math.min(100,rect.height*.6)&&rect.bottom>0;
  }
- function testEndOfRoom(){
+ function atRoomStart(){
+  if(!canAdvance()||prevRoom.hidden)return false;
+  const rect=prevRoom.getBoundingClientRect();
+  const headerBottom=document.querySelector('.header').getBoundingClientRect().bottom;
+  return window.scrollY<roomStart()-Math.min(48,rect.height*.45)&&rect.bottom>headerBottom+Math.min(48,rect.height*.45);
+ }
+ function testRoomBoundary(){
   scrollFrame=0;
-  const y=window.scrollY,down=y>lastY+.5;
+  const y=window.scrollY,down=y>lastY+.5,up=y<lastY-.5;
   lastY=y;
-  if(down&&atRoomEnd())goNext();
+  if(down&&atRoomEnd())goAdjacent(1);
+  else if(up&&atRoomStart())goAdjacent(-1);
  }
- // Native scrolling reaches a real end-of-room link. Listeners never block scrolling.
+ // Native scrolling reaches real boundary links. No blocked wheel/touch events.
  window.addEventListener('scroll',()=>{
-  if(!scrollFrame)scrollFrame=requestAnimationFrame(testEndOfRoom);
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(testRoomBoundary);
  },{passive:true});
- // A second intentional gesture at the bottom also works, even if the viewport
- // has already reached its scroll limit (trackpads and touch screens).
  window.addEventListener('wheel',e=>{
-  if(e.deltaY>0&&!e.ctrlKey&&atRoomEnd())goNext();
+  if(e.ctrlKey)return;
+  if(e.deltaY>0&&atRoomEnd())goAdjacent(1);
+  else if(e.deltaY<0&&atRoomStart())goAdjacent(-1);
  },{passive:true});
  let lastTouchY=null;
  window.addEventListener('touchstart',e=>{lastTouchY=e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
  window.addEventListener('touchmove',e=>{
   if(e.touches.length!==1||lastTouchY===null)return;
-  const y=e.touches[0].clientY,down=y<lastTouchY-5;
+  const y=e.touches[0].clientY,down=y<lastTouchY-5,up=y>lastTouchY+5;
   lastTouchY=y;
-  if(down&&atRoomEnd())goNext();
+  if(down&&atRoomEnd())goAdjacent(1);
+  else if(up&&atRoomStart())goAdjacent(-1);
  },{passive:true});
  window.addEventListener('touchend',()=>{lastTouchY=null;},{passive:true});
  window.addEventListener('touchcancel',()=>{lastTouchY=null;},{passive:true});
- nextRoom.addEventListener('click',e=>{
+ for(const [gate,direction] of [[nextRoom,1],[prevRoom,-1]])gate.addEventListener('click',e=>{
   if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  e.preventDefault();goNext();
+  e.preventDefault();goAdjacent(direction);
  });
  function localize(){
   const l=document.documentElement.lang;
   document.querySelectorAll('[data-machine-es]').forEach(node=>{
    node.textContent=node.getAttribute('data-machine-'+l)||node.getAttribute('data-machine-es');
   });
-  updateNext();
+  updateBoundaries();
  }
  document.addEventListener('hant:language',localize);
  window.addEventListener('hashchange',()=>navigate());

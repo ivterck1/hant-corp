@@ -13,3 +13,5 @@ To add Flow later, set an actual MP4 source on #entry-video and choose appropria
 The old build.py is the v1 generator; do not run it on v2. The three HTML documents and scenes.css/scenes.js are the current source of truth.
 
 Room navigation (v2.1): native scrolling into a visible next-room boundary automatically advances with a fade. The explicit next link also works with keyboard; the footer follows the final room. Movement is skipped with reduced motion, and the scroll trigger does not fire while editing form controls or using a dialog/menu.
+
+Room navigation (v2.2): reverse scrolling reveals the previous-room boundary and returns to the preceding room's end, with the same transition. Forward arrivals start below the previous boundary, keeping the original scene framing.
