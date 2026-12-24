@@ -11,3 +11,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V2
 - The original 12-frame turn study now loads directly in the hero only when it is visible and motion is enabled. The high-resolution source stays available as a still fallback; the experimental 352px loop is visibly softer at desktop sizes, pending a future higher-resolution video or 3D animation.
 - The female sculpture is integrated into the existing HANT SOUND player. The record itself is a keyboard-accessible play/pause button, with a rotating reflected highlight and progress indicator linked to the existing audio element. The original cover is retained as a smaller now-playing thumbnail. No new songs or playback streams are introduced.
+
+## V3
+- Preserve the original vinyl artwork and label, remove the artificial outer/center rings, and keep a subtle reflection only while the track plays. Play/pause remains interactive, with keyboard focus visible on the central label.
+- The volume control is now a full-width visible row on desktop and mobile, with a mute toggle and percentage readout synchronized to the existing audio element. Shared player, tracks and other themes are unchanged.

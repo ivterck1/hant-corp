@@ -84,8 +84,6 @@
   disc.title=label;
   disc.classList.toggle('is-playing',requested);
   disc.classList.toggle('disc-spinning',discPlaying&&requested&&discVisible&&!document.hidden&&!motion.matches);
-  const percent=Number.isFinite(player.duration)&&player.duration>0?Math.min(100,player.currentTime/player.duration*100):0;
-  disc.style.setProperty('--disc-progress',percent+'%');
  }
  if(disc&&player){
   disc.addEventListener('click',()=>{if(transport&&!transport.disabled)transport.click();else if(player.paused||player.ended)player.play().catch(()=>{});else player.pause();});
@@ -99,6 +97,35 @@
   if('IntersectionObserver' in window&&recordStation)new IntersectionObserver(entries=>{discVisible=entries[0].isIntersecting;syncDisc()},{threshold:.05}).observe(recordStation);
   discPlaying=!player.paused&&!player.ended&&player.readyState>=3;
   syncDisc();
+ }
+ // Visible volume readout and mute reuse the original range and single audio element.
+ const volumeControl=document.getElementById('pop-volume');
+ const muteButton=document.getElementById('muse-mute');
+ const volumeValue=document.getElementById('muse-volume-value');
+ const volumeWords={es:['Silenciar','Activar sonido'],en:['Mute','Unmute'],fr:['Couper le son','Rétablir le son']};
+ if(player&&volumeControl&&muteButton&&volumeValue){
+  let lastAudible=player.volume>0?player.volume:1;
+  function syncVolume(){
+   const silent=player.muted||player.volume===0;
+   if(!silent)lastAudible=player.volume;
+   const n=silent?0:Math.round(player.volume*100);
+   const words=volumeWords[document.documentElement.lang]||volumeWords.es;
+   volumeValue.textContent=n+'%';
+   muteButton.setAttribute('aria-pressed',String(silent));
+   muteButton.setAttribute('aria-label',words[0]);
+   muteButton.title=words[silent?1:0];
+  }
+  muteButton.addEventListener('click',()=>{
+   if(player.muted||player.volume===0){
+    if(player.volume===0)player.volume=lastAudible;
+    player.muted=false;
+   }else{player.muted=true}
+   syncVolume();
+  });
+  volumeControl.addEventListener('input',syncVolume);
+  player.addEventListener('volumechange',syncVolume);
+  document.addEventListener('hant:language',syncVolume);
+  syncVolume();
  }
  // Progressive enhancement for the two native quote selects. Keep their IDs,
  // names, option values and change events intact for quote.js and no-JS fallback.

@@ -318,34 +318,31 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
 .muse-disc-play{
  position:absolute;z-index:2;left:56.6%;top:30.1%;width:41%;height:45.2%;border-radius:50%;
  border:0;padding:0;background:transparent;cursor:pointer;color:#1a100c;display:grid;place-items:center;
- touch-action:manipulation;--disc-progress:0%;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;appearance:none;
 }
-.muse-disc-play:focus-visible{outline:3px solid #ffb98c;outline-offset:4px}
+.muse-disc-play:focus,.muse-disc-play:focus-visible{outline:none;box-shadow:none}
+.muse-disc-play:focus-visible .muse-disc-center{outline:2px dashed #fff0dc;outline-offset:3px}
 .muse-disc-mask{
  position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;
  /* Keep reflected light off the statue's fingers at lower right. */
  clip-path:polygon(0 0,100% 0,100% 43%,80% 43%,75% 50%,68% 55%,61% 64%,72% 71%,68% 100%,0 100%);
 }
 .muse-disc-sheen{
- position:absolute;inset:2%;border-radius:50%;opacity:0;
- background:conic-gradient(from 0deg,transparent 0deg,#fff2 37deg,transparent 75deg,transparent 168deg,#fff3 206deg,transparent 252deg,transparent);
+ position:absolute;inset:5%;border-radius:50%;opacity:0;
+ background:conic-gradient(from 0deg,transparent 0deg,#fff2 37deg,transparent 80deg,transparent 168deg,#fff2 206deg,transparent 252deg,transparent);
  mask-image:radial-gradient(circle,transparent 0 32%,#000 38% 90%,transparent 100%);
  animation:muse-disc-rotate 3.1s linear infinite;animation-play-state:paused;
 }
-.muse-disc-play.disc-spinning .muse-disc-sheen{opacity:.85;animation-play-state:running}
+.muse-disc-play.disc-spinning .muse-disc-sheen{opacity:.28;animation-play-state:running}
+/* Use the original orange label in the artwork, not a second painted disc. */
 .muse-disc-center{
- position:relative;z-index:1;width:33%;min-width:44px;aspect-ratio:1;display:grid;place-items:center;
- border-radius:50%;background:#ff610e;border:1px solid #ff9d61;
- box-shadow:0 0 0 0 #ff6a2844;color:#20130b;transform:translate(-3%,-1%);
- transition:box-shadow .2s,background .2s;
+ position:absolute;z-index:1;left:48.5%;top:47.3%;width:30%;min-width:36px;aspect-ratio:1;
+ display:grid;place-items:center;border:0;border-radius:50%;background:transparent;
+ color:#1b100a;transform:translate(-50%,-50%);box-shadow:none;
+ transition:transform .18s ease;
 }
-.muse-disc-center:before{
- content:"";position:absolute;inset:-4px;border-radius:50%;
- background:conic-gradient(#ffd6ab var(--disc-progress),transparent 0);
- mask-image:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px),#000 100%,transparent 100%);
-}
-.muse-disc-play:hover .muse-disc-center{background:#ff935a;box-shadow:0 0 0 6px #ff6a2844}
-.muse-disc-play:active .muse-disc-center{box-shadow:0 0 0 4px #ff6a2877}
+@media(hover:hover){.muse-disc-play:hover .muse-disc-center{transform:translate(-50%,-50%) scale(1.08)}}
+.muse-disc-play:active .muse-disc-center{transform:translate(-50%,-50%) scale(.96)}
 .muse-disc-glyph{position:relative;width:42%;height:42%;display:block}
 .muse-disc-glyph:before{content:"";position:absolute;left:31%;top:9%;border-top:clamp(6px,1.15vw,12px) solid transparent;border-bottom:clamp(6px,1.15vw,12px) solid transparent;border-left:clamp(10px,1.6vw,19px) solid currentColor}
 .muse-disc-play.is-playing .muse-disc-glyph:before{inset:12% 18%;border:0;border-inline:clamp(3px,.45vw,6px) solid currentColor}
@@ -377,4 +374,49 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
 @media(prefers-reduced-motion:reduce){
  .muse-disc-sheen{animation:none!important;opacity:0!important}
  .muse-disc-center{transition:none}
+}
+
+
+/* Full-width, always-visible volume controls. No second audio stream. */
+#sound #pop-player{grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding:12px}
+#sound .pop-player-transport{grid-column:1;grid-row:1}
+#sound .pop-player-progress{grid-column:2;grid-row:1}
+#sound .pop-player-volume{
+ grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:44px auto minmax(0,1fr) 3.5em;
+ width:100%;align-items:center;gap:10px;border-top:1px solid #f7ecdc30;padding-top:8px;
+}
+#sound .pop-player-volume label{font-size:13px;font-weight:650;color:#fff3e5;white-space:nowrap}
+#sound #muse-volume-value{font-size:13px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#ffd2b4}
+#sound #pop-volume{height:44px;touch-action:pan-y}
+#sound #pop-volume::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:linear-gradient(to right,#ff995e 0 var(--fill),#5d534a var(--fill) 100%)}
+#sound #pop-volume::-moz-range-track{height:7px;border-radius:6px;background:linear-gradient(to right,#ff995e 0 var(--fill),#5d534a var(--fill) 100%)}
+#sound #pop-volume::-webkit-slider-thumb{width:21px;height:21px;margin-top:-7px;background:#ffd2b4;border:2px solid #1a1611;border-radius:50%}
+#sound #pop-volume::-moz-range-thumb{width:19px;height:19px;background:#ffd2b4;border:2px solid #1a1611;border-radius:50%}
+#sound .muse-mute{
+ display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;
+ border:1px solid #f7ecdc50;border-radius:3px;color:#ffd2b4;cursor:pointer;
+}
+#sound .muse-mute:focus-visible{outline:2px solid #ffd2b4;outline-offset:3px}
+#sound .muse-mute:hover,#sound .muse-mute[aria-pressed=true]{background:#ffd2b4;color:#181511}
+.muse-speaker{position:relative;display:block;width:24px;height:22px}
+.muse-speaker::before{
+ content:"";position:absolute;left:1px;top:2px;width:13px;height:18px;background:currentColor;
+ clip-path:polygon(0 32%,34% 32%,100% 0,100% 100%,34% 68%,0 68%);
+}
+.muse-speaker::after{
+ content:"";position:absolute;left:12px;top:4px;width:10px;height:14px;
+ border-right:2px solid currentColor;border-radius:50%;
+}
+.muse-mute[aria-pressed=true] .muse-speaker::after{
+ top:2px;left:14px;width:2px;height:19px;border:0;background:currentColor;border-radius:0;transform:rotate(44deg);
+}
+@media(max-width:767px){
+ #sound #pop-player{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px}
+ #sound .pop-player-transport{grid-column:1;grid-row:1}
+ #sound .pop-player-progress{grid-column:1;grid-row:2}
+ #sound .pop-player-volume{grid-row:3;grid-template-columns:44px minmax(0,1fr) 3.5em;gap:2px 9px;padding-top:9px}
+ #sound .muse-mute{grid-column:1;grid-row:1/3;align-self:center}
+ #sound .pop-player-volume label{grid-column:2;grid-row:1;align-self:end}
+ #sound #muse-volume-value{grid-column:3;grid-row:1;align-self:end}
+ #sound #pop-volume{grid-column:2/4;grid-row:2}
 }
