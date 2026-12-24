@@ -69,16 +69,40 @@ function updateMenuLabel(){
  menu.setAttribute("aria-label",menu.getAttribute("aria-expanded")==="true"?labels.close:labels.open);
  nav.setAttribute("aria-label",labels.navigation);
 }
+// Mobile Chrome may move a sticky header when overflow:hidden is applied to
+// body at a nonzero scroll position. Capture the page offset and make the
+// header/navigation viewport-fixed until the menu closes.
+let menuScrollY=null;
+function lockMenuScroll(){
+ if(menuScrollY!==null)return;
+ menuScrollY=Math.max(0,window.scrollY||document.documentElement.scrollTop||0);
+ document.body.style.setProperty("--machine-menu-top",(-menuScrollY)+"px");
+ document.documentElement.style.setProperty("--machine-menu-header-height",Math.ceil(menuHeader.getBoundingClientRect().height)+"px");
+ document.documentElement.classList.add("machine-menu-locked");
+}
+function unlockMenuScroll(){
+ if(menuScrollY===null)return;
+ const savedY=menuScrollY;menuScrollY=null;
+ document.documentElement.classList.remove("machine-menu-locked");
+ document.documentElement.style.removeProperty("--machine-menu-header-height");
+ document.body.style.removeProperty("--machine-menu-top");
+ // Restore the document before any normal anchor/room navigation takes over.
+ window.scrollTo({top:savedY,left:0,behavior:"instant"});
+}
 function setMenu(open,restoreFocus=false){
  const wasOpen=menu.getAttribute("aria-expanded")==="true";
  open=Boolean(open&&menuMedia.matches);
+ if(open&&!wasOpen)lockMenuScroll();
  menu.setAttribute("aria-expanded",String(open));
  nav.classList.toggle("open",open);
  document.body.classList.toggle("menu-open",open);
  nav.inert=menuMedia.matches&&!open;
  menuBackground.forEach(el=>{el.inert=open});
+ if(open&&!wasOpen)nav.scrollTop=0;
+ if(!open)unlockMenuScroll();
  updateMenuLabel();
  if(restoreFocus&&wasOpen&&menuMedia.matches)menu.focus({preventScroll:true});
+ if(open!==wasOpen)document.dispatchEvent(new CustomEvent("hant:mobile-menu",{detail:{open}}));
 }
 menu.addEventListener("click",()=>setMenu(menu.getAttribute("aria-expanded")!=="true",true));
 nav.addEventListener("click",e=>{if(e.target.closest("a")&&menuMedia.matches)setMenu(false,true)});
@@ -96,6 +120,12 @@ document.addEventListener("keydown",e=>{
 if(menuMedia.addEventListener)menuMedia.addEventListener("change",()=>setMenu(false));
 else if(menuMedia.addListener)menuMedia.addListener(()=>setMenu(false));
 document.addEventListener("hant:language",updateMenuLabel);
+window.addEventListener("hashchange",()=>{
+ if(menu.getAttribute("aria-expanded")==="true")setMenu(false);
+});
+window.addEventListener("pageshow",event=>{
+ if(event.persisted&&menu.getAttribute("aria-expanded")==="true")setMenu(false);
+});
 setMenu(false);
 for(const sel of ["#visualizer"]){const box=$(sel);for(let i=0;i<56;i++){const b=document.createElement("i");b.style.setProperty("--h",Math.round(10+85*Math.abs(Math.sin(i*1.2)*Math.cos(i*.19)))+"%");b.style.setProperty("--delay",(-i*.04)+"s");box.appendChild(b)}}
 const audio=$("#audio"),visualizer=$("#visualizer");

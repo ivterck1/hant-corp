@@ -612,3 +612,35 @@ body[data-machine-room="contact"] #contacto{--pink:#ff762f}
 @media(prefers-reduced-motion:reduce){
  #cotizador .quote-select-trigger,#cotizador .quote-select-arrow:after,#cotizador .quote-select-panel,#cotizador .quote-select-option{transition:none}
 }
+
+/* Mobile menu viewport lock. The nav must never inherit document scroll or
+   slip above/below the visual viewport on Android's expanding browser bars.
+   Freeze the underlying page while open, keep header and menu independent. */
+@media(max-width:767px){
+ html.machine-menu-locked{
+  overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important;
+ }
+ body.menu-open{
+  position:fixed;inset:var(--machine-menu-top,0px) 0 auto;
+  width:100%;max-width:100%;height:auto;
+  padding-top:var(--machine-menu-header-height,61px);
+  overflow:hidden!important;overscroll-behavior:none;
+ }
+ body.menu-open .header{
+  position:fixed;top:0;left:0;right:0;
+  width:100%;max-inline-size:100%;z-index:40;background:#071b1d;
+ }
+ .header #nav{
+  position:fixed;top:var(--machine-menu-header-height,61px);left:0;right:0;bottom:auto;
+  width:100%;max-inline-size:100%;
+  height:calc(100vh - var(--machine-menu-header-height,61px));
+  height:calc(100dvh - var(--machine-menu-header-height,61px));
+  box-sizing:border-box;margin:0;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding-bottom:max(18px,env(safe-area-inset-bottom,0px));
+  -webkit-overflow-scrolling:touch;
+ }
+ .header #nav.open{background-color:#071b1d;isolation:isolate}
+ .header #nav>.mobile-nav-convert{flex:0 0 auto}
+ body.menu-open .pop-bottom-dock{visibility:hidden!important;pointer-events:none!important}
+}

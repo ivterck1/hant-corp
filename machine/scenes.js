@@ -249,6 +249,13 @@
   if(down&&atRoomEnd())goAdjacent(1);
   else if(up&&atRoomStart())goAdjacent(-1);
  }
+ // Lock/unlock can change scrollY without any intentional room-boundary
+ // gesture. Ignore that restoration and re-arm from the actual position.
+ document.addEventListener('hant:mobile-menu',()=>{
+  ignoreUntil=Math.max(ignoreUntil,performance.now()+650);
+  lastY=window.scrollY;
+  lastTouchY=null;
+ });
  // Native scrolling reaches real boundary links. No blocked wheel/touch events.
  window.addEventListener('scroll',()=>{
   if(!scrollFrame)scrollFrame=requestAnimationFrame(testRoomBoundary);
