@@ -409,7 +409,7 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
 
 /* V5 · Gallery chapters. The established MUSE artwork, colours and type
    guide the surrounding sections; portfolio demos and functional controls are unchanged. */
-.muse-gallery-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.muse-gallery-art{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;pointer-events:none;user-select:none}
 .muse-heading-copy{min-width:0}
 #proyectos,#web,#proceso,#faq,#contacto{position:relative}
 #proyectos .muse-gallery-heading{
