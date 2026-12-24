@@ -25,15 +25,12 @@
  prevRoom.innerHTML='<span class="room-prev-label"></span><strong class="room-prev-name"></strong><span class="room-prev-arrow" aria-hidden="true">↑</span>';
  main.prepend(prevRoom);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- // One visual layer, outside the content. It never captures pointer events.
- const shutter=document.createElement('div');
- shutter.className='machine-shutter';
- shutter.hidden=true;
- shutter.setAttribute('aria-hidden','true');
- const shutterPanel=document.createElement('div');
- shutterPanel.className='machine-shutter-panel';
- shutter.append(shutterPanel);
- document.body.append(shutter);
+ // Transparent focus pulse. It never captures pointer events or covers the dock.
+ const pulse=document.createElement('div');
+ pulse.className='machine-pulse';
+ pulse.hidden=true;
+ pulse.setAttribute('aria-hidden','true');
+ document.body.append(pulse);
 
  // One muted, device-specific video. Never request either file outside the entry.
  const heroVideo=document.getElementById('entry-video');
@@ -93,7 +90,7 @@
  }
 
  let current='',transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
- let shutterAnimation=null,shutterDirection=1,transitionEpoch=0,pendingSwap=null,navigationEpoch=0;
+ let pulseAnimation=null,transitionEpoch=0,pendingSwap=null,navigationEpoch=0;
  function adjacentInfo(direction){
   const i=rooms.findIndex(r=>r.room===current);
   return i<0?null:rooms[i+direction]||null;
@@ -122,33 +119,32 @@
  }
  function cancelTransition(){
   transitionEpoch++;
-  if(shutterAnimation)shutterAnimation.cancel();
-  shutterAnimation=null;pendingSwap=null;
-  transitioning=false;shutter.hidden=true;
+  if(pulseAnimation)pulseAnimation.cancel();
+  pulseAnimation=null;pendingSwap=null;
+  transitioning=false;pulse.hidden=true;
  }
- function revealShutter(epoch){
+ function revealPulse(epoch){
   if(epoch!==transitionEpoch||!transitioning)return;
   if(motion.matches){cancelTransition();return;}
-  shutterAnimation?.cancel();
-  shutterAnimation=shutterPanel.animate(
-   [{transform:'translateY(0%)'},{transform:'translateY('+(-105*shutterDirection)+'%)'}],
-   {duration:260,easing:'cubic-bezier(.15,.75,.35,1)',fill:'forwards'}
+  pulseAnimation?.cancel();
+  pulseAnimation=pulse.animate(
+   [{opacity:1},{opacity:0}],
+   {duration:210,easing:'cubic-bezier(.18,.65,.35,1)',fill:'forwards'}
   );
-  shutterAnimation.finished.then(()=>{
+  pulseAnimation.finished.then(()=>{
    if(epoch===transitionEpoch)cancelTransition();
   },()=>{});
  }
- function runTransition(direction,swap){
+ function runTransition(swap){
   cancelTransition();
-  if(motion.matches||typeof shutterPanel.animate!=='function'){swap(false);return;}
+  if(motion.matches||typeof pulse.animate!=='function'){swap(false);return;}
   const epoch=transitionEpoch;
-  shutterDirection=direction<0?-1:1;
-  pendingSwap=swap;transitioning=true;shutter.hidden=false;
-  shutterAnimation=shutterPanel.animate(
-   [{transform:'translateY('+(105*shutterDirection)+'%)'},{transform:'translateY(0%)'}],
-   {duration:200,easing:'cubic-bezier(.55,.08,.75,.45)',fill:'forwards'}
+  pendingSwap=swap;transitioning=true;pulse.hidden=false;
+  pulseAnimation=pulse.animate(
+   [{opacity:0},{opacity:1}],
+   {duration:155,easing:'ease-out',fill:'forwards'}
   );
-  shutterAnimation.finished.then(()=>{
+  pulseAnimation.finished.then(()=>{
    if(epoch!==transitionEpoch)return;
    pendingSwap=null;swap(true);
   },()=>{});
@@ -186,14 +182,14 @@
     const heading=visible[direction<0?visible.length-1:0]?.querySelector('h1,h2');
     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
    }
-   if(animated)requestAnimationFrame(()=>revealShutter(epoch));
+   if(animated)requestAnimationFrame(()=>revealPulse(epoch));
   });
   syncHeroVideo();
  }
  function goAdjacent(direction){
   const adjacent=adjacentInfo(direction);
   if(!adjacent||transitioning)return;
-  runTransition(direction,animated=>{
+  runTransition(animated=>{
    // Keep browser back/forward navigation intact without an intermediate anchor jump.
    history.pushState(null,'','#'+adjacent.id);
    navigate(direction,animated);
@@ -202,8 +198,7 @@
  function routeChanged(){
   const targetRoom=roomFor(hashId());
   if(!current||targetRoom===current){navigate();return;}
-  const direction=rooms.findIndex(r=>r.room===targetRoom)-rooms.findIndex(r=>r.room===current);
-  runTransition(direction,animated=>navigate(0,animated));
+  runTransition(animated=>navigate(0,animated));
  }
  motion.addEventListener('change',()=>{
   if(!motion.matches||!transitioning)return;

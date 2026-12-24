@@ -102,21 +102,19 @@ body[data-machine-room="contact"] #contacto{order:-1;min-height:clamp(320px,46vh
 /* Real scroll boundary: the next room only appears on deliberate downward scrolling.
    Footer stays at the end of the complete journey. No fixed viewport or scroll lock. */
 body[data-machine-room]:not([data-machine-room="contact"]) .footer{display:none}
-/* Directional industrial pass: fixed outside main, below the dock (15) and header (20).
-   Only the panel transform is animated, so no layout or scroll offsets are changed. */
-.machine-shutter{position:fixed;inset:var(--header-size) 0 0;z-index:14;overflow:hidden;pointer-events:none;isolation:isolate}
-.machine-shutter-panel{
- position:absolute;inset:0;transform:translateY(105%);
- background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 88px),linear-gradient(155deg,#143337,#0b2225 42%,#071b1d);
+/* Cinematic focus pulse: translucent, never a solid cover.
+   The fixed layer sits below the dock (15) and header (20); only opacity animates. */
+.machine-pulse{
+ position:fixed;inset:var(--header-size) 0 0;z-index:14;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at center,transparent 58%,rgba(255,118,47,.09) 100%);
+ box-shadow:inset 0 0 34px rgba(255,118,47,.23),inset 0 0 2px rgba(255,164,98,.55);
+ -webkit-backdrop-filter:blur(3px);
+ backdrop-filter:blur(3px);
 }
-.machine-shutter-panel::before,.machine-shutter-panel::after{
- content:"";position:absolute;left:0;right:0;height:3px;
- background:linear-gradient(90deg,#ff762f20,#ff762f 20%,#ffd3a0 50%,#ff762f 80%,#ff762f20);
- box-shadow:0 0 12px 2px #ff762f70;
+@media(max-width:767px){
+ .machine-pulse{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:inset 0 0 23px rgba(255,118,47,.22),inset 0 0 2px rgba(255,164,98,.45)}
 }
-.machine-shutter-panel::before{top:0}
-.machine-shutter-panel::after{bottom:0}
-@media(prefers-reduced-motion:reduce){.machine-shutter{display:none!important}}
+@media(prefers-reduced-motion:reduce){.machine-pulse{display:none!important}}
 .room-next{
  display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:4px 18px;
  min-height:144px;padding:22px var(--room-edge) 28px;border-top:1px solid #ff762f70;
