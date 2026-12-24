@@ -644,3 +644,40 @@ body[data-machine-room="contact"] #contacto{--pink:#ff762f}
  .header #nav>.mobile-nav-convert{flex:0 0 auto}
  body.menu-open .pop-bottom-dock{visibility:hidden!important;pointer-events:none!important}
 }
+
+
+/* Machine console: mobile readout stays inside the form, not the fixed dock. */
+#cotizador .quote-mobile-summary{display:none}
+#cotizador .quote-form :is(.quote-mode label,.quote-option,.quote-checks label){outline:1px solid transparent;outline-offset:-2px}
+#cotizador .quote-form :is(.quote-mode label,.quote-option,.quote-checks label):focus-within{outline-color:#ffb681}
+#cotizador .quote-form :is(.quote-mode label,.quote-option,.quote-checks label):active{border-color:#ffd1a3;box-shadow:inset 0 0 20px #ff762f26}
+#cotizador .quote-form :is(.quote-select-trigger,.quote-select-option,.quote-stepper button):active,
+#cotizador .quote-quick-jump:active,
+#cotizador .quote-send:active,
+#web .button:active,#inicio .entry-actions .button:active,#sound .pop-player-button:active,#contacto .button:active{
+ box-shadow:inset 0 0 0 2px #ffe0bb66,inset 0 0 18px #ffb98640;
+}
+#cotizador .quote-summary h3:focus-visible{outline:2px solid #ffb681;outline-offset:4px}
+@media(max-width:767px){
+ #cotizador .quote-mobile-summary{
+  position:sticky;top:calc(var(--header-size) + 6px);z-index:8;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  margin:0 0 16px;padding:8px 9px 8px 12px;
+  background:#0a2023;border:1px solid #9baca466;border-left:3px solid #ff762f;
+  box-shadow:0 4px 12px #0007;
+ }
+ #cotizador .quote-quick-reading{display:flex;flex-direction:column;min-width:0;gap:2px}
+ #cotizador .quote-quick-label{font-size:11px;color:#c9d7d0;line-height:1.2}
+ #cotizador .quote-quick-price{font-size:clamp(16px,4.8vw,23px);color:#ffb582;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #cotizador .quote-quick-extra{font-size:10px;color:#d5e0d5;line-height:1.2}
+ #cotizador .quote-quick-jump{
+  color:#071b1d;background:#ff762f;border:1px solid #ffb681;
+  font:700 12px/1.25 Space,Arial,sans-serif;min-height:44px;padding:7px 10px;cursor:pointer;
+ }
+ #cotizador .quote-quick-jump:focus-visible{outline:2px solid #ffe0bb;outline-offset:2px}
+ /* Prevent focused form elements from disappearing under the sticky readout. */
+ #cotizador .quote-fields :is(input,textarea,button,[role="listbox"]){scroll-margin-block-start:calc(var(--header-size) + 112px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cotizador .quote-form :is(.quote-mode label,.quote-option,.quote-checks label),#cotizador .quote-quick-jump{transition:none}
+}

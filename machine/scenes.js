@@ -490,6 +490,56 @@
   if(event.target.name==='quote-mode')quoteSelectors.forEach(control=>control.close());
  });
 
+ // Mobile price readout follows the form, without adding any fixed overlay.
+ // Read the actual quote output so price rules and localized messages stay in sync.
+ const quoteForm=document.getElementById('quote-form');
+ const summary=document.querySelector('#cotizador .quote-summary');
+ const summaryTitle=document.getElementById('quote-summary-title');
+ const amountLabel=document.getElementById('quote-amount-label');
+ const amountTotal=document.getElementById('quote-total');
+ const amountCurrency=document.getElementById('quote-currency');
+ const amountExtra=document.getElementById('quote-amount-extra');
+ if(quoteForm&&summary&&summaryTitle&&amountLabel&&amountTotal&&amountCurrency&&amountExtra){
+  summary.id='quote-summary';
+  summaryTitle.tabIndex=-1;
+  const strip=document.createElement('div');
+  strip.className='quote-mobile-summary';
+  strip.innerHTML='<div class="quote-quick-reading"><span class="quote-quick-label"></span><strong class="quote-quick-price"></strong><small class="quote-quick-extra" hidden></small></div><button type="button" class="quote-quick-jump" aria-controls="quote-summary" data-machine-es="Ver resumen ↘" data-machine-en="View summary ↘" data-machine-fr="Voir le détail ↘">Ver resumen ↘</button>';
+  const quickLabel=strip.querySelector('.quote-quick-label');
+  const quickPrice=strip.querySelector('.quote-quick-price');
+  const quickExtra=strip.querySelector('.quote-quick-extra');
+  const jump=strip.querySelector('button');
+  quoteForm.querySelector('.quote-mode-field').after(strip);
+  function syncQuickQuote(){
+   const lang=document.documentElement.lang;
+   const labels={es:'Desde',en:'From',fr:'À partir de'};
+   const extras={es:'+ extras por cotizar',en:'+ extras to be quoted',fr:'+ options sur devis'};
+   quickLabel.textContent=amountCurrency.hidden?amountLabel.textContent:(labels[lang]||labels.es);
+   quickPrice.textContent=amountTotal.textContent+(amountCurrency.hidden?'':' '+amountCurrency.textContent);
+   quickExtra.hidden=amountExtra.hidden||amountCurrency.hidden;
+   quickExtra.textContent=extras[lang]||extras.es;
+   jump.textContent=jump.getAttribute('data-machine-'+lang)||jump.getAttribute('data-machine-es');
+  }
+  new MutationObserver(syncQuickQuote).observe(summary.querySelector('.quote-amount'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('hant:language',syncQuickQuote);
+  syncQuickQuote();
+  jump.addEventListener('click',()=>{
+   ignoreUntil=Math.max(ignoreUntil,performance.now()+1200);
+   lastY=window.scrollY;
+   const offset=document.querySelector('.header').getBoundingClientRect().height+12;
+   const target=window.scrollY+summary.getBoundingClientRect().top-offset;
+   summaryTitle.focus({preventScroll:true});
+   window.scrollTo({top:Math.max(0,target),behavior:motion.matches?'instant':'smooth'});
+  });
+ }
+ // Brief user-triggered highlights reinforce real switches, without moving controls.
+ quoteForm?.addEventListener('change',event=>{
+  if(motion.matches||!event.target.matches('input[type="radio"],input[type="checkbox"]'))return;
+  const control=event.target.closest('label');
+  if(!control?.animate)return;
+  control.animate([{outlineColor:'#ffd4a1b3',outlineOffset:'-2px'},{outlineColor:'#ff762f00',outlineOffset:'-2px'}],{duration:270,easing:'ease-out'});
+ });
+
  // Highlight a real price change, never a simulated status or loading effect.
  const quoteReadout=document.querySelector('#cotizador .quote-amount');
  const quoteTotal=document.getElementById('quote-total');
