@@ -293,24 +293,70 @@
  const label=document.getElementById('machine-project');
  const demo=document.getElementById('machine-demo');
  const options=Array.from(document.querySelectorAll('[data-machine-project]'));
- let seq=0,finishTimer;
+ const assembly=document.getElementById('assembly-stage');
+ const projectKind=document.getElementById('machine-project-kind');
+ const projectDesc=document.getElementById('machine-project-desc');
+ const projectState=document.getElementById('machine-project-state');
+ const stateCopy={
+  es:{loading:'Cargando vista…',assembling:'Ensamblando vista…',error:'No se pudo cargar la vista. Intenta nuevamente.'},
+  en:{loading:'Loading preview…',assembling:'Assembling preview…',error:'Could not load the preview. Please try again.'},
+  fr:{loading:'Chargement de l’aperçu…',assembling:'Assemblage de l’aperçu…',error:'Impossible de charger l’aperçu. Réessayez.'}
+ };
+ let seq=0,finishTimer,selectedIndex=2,assemblyState='';
+ function syncProjectCopy(){
+  const p=projects[selectedIndex],lang=document.documentElement.lang;
+  const langIndex=({es:0,en:1,fr:2})[lang]??0;
+  projectKind.textContent=p.kind[langIndex];
+  projectDesc.textContent=p.desc[langIndex];
+  demo.setAttribute('aria-label',(({es:'Abrir demo de ',en:'Open demo for ',fr:'Ouvrir la démo de '})[lang]||'Abrir demo de ')+p.name);
+  projectState.textContent=(stateCopy[lang]||stateCopy.es)[assemblyState]||'';
+ }
+ function setAssemblyState(state){
+  assemblyState=state;
+  assembly.dataset.assembly=state||'ready';
+  projectState.textContent=(stateCopy[document.documentElement.lang]||stateCopy.es)[state]||'';
+ }
  async function selectProject(index){
   const p=projects[index];if(!p)return;
   const version=++seq;clearTimeout(finishTimer);screen.classList.remove('is-assembling');
+  setAssemblyState('loading');
   const preload=new Image();preload.src=p.img;
-  try{await preload.decode()}catch{return}
+  try{await preload.decode()}catch{
+   if(version===seq)setAssemblyState('error');
+   return;
+  }
   if(version!==seq)return;
+  selectedIndex=index;
   image.src=p.img;image.alt=p.name;label.textContent=p.name;demo.href=p.url;
   demo.dataset.demoProject=String(index);
-  const lang=document.documentElement.lang;
-  demo.setAttribute('aria-label',({es:'Abrir demo de ',en:'Open demo for ',fr:'Ouvrir la démo de '})[lang]+p.name);
   options.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.machineProject)===index)));
   screen.style.setProperty('--screen-image','url("'+p.img+'")');
+  syncProjectCopy();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   screen.classList.add('is-assembling');
-   finishTimer=setTimeout(()=>screen.classList.remove('is-assembling'),1850);
-  }
+   setAssemblyState('assembling');screen.classList.add('is-assembling');
+   finishTimer=setTimeout(()=>{screen.classList.remove('is-assembling');setAssemblyState('');},1150);
+  }else setAssemblyState('');
  }
  options.forEach(b=>b.addEventListener('click',()=>selectProject(Number(b.dataset.machineProject))));
+ document.addEventListener('hant:language',syncProjectCopy);
+ syncProjectCopy();setAssemblyState('');
  demo.dataset.demoProject='2';
+
+ // Highlight a real price change, never a simulated status or loading effect.
+ const quoteReadout=document.querySelector('#cotizador .quote-amount');
+ const quoteTotal=document.getElementById('quote-total');
+ if(quoteReadout&&quoteTotal&&typeof MutationObserver!=='undefined'){
+  let displayedPrice=quoteTotal.textContent.trim(),readoutAnimation;
+  new MutationObserver(()=>{
+   const next=quoteTotal.textContent.trim();
+   if(next===displayedPrice)return;
+   displayedPrice=next;
+   if(document.body.dataset.machineRoom!=='configure'||motion.matches||!quoteReadout.animate)return;
+   readoutAnimation?.cancel();
+   readoutAnimation=quoteReadout.animate([
+    {borderColor:'#ffae70',boxShadow:'inset 0 0 18px #ff762f2e, 0 0 16px #ff762f25'},
+    {borderColor:'#bdb19a44',boxShadow:'inset 0 0 12px #0006'}
+   ],{duration:360,easing:'ease-out'});
+  }).observe(quoteTotal,{childList:true,subtree:true,characterData:true});
+ }
 })();

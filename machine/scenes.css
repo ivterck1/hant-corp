@@ -255,3 +255,285 @@ body[data-machine-room]:not([data-machine-room="contact"]) .footer{display:none}
 @media(min-width:768px) and (prefers-reduced-motion:reduce){
  .header #nav>.machine-nav-link,.header #nav>.machine-nav-link::before,.header #nav>.machine-nav-link::after{transition:none}
 }
+
+/* MACHINE 3.0: four visually distinct stations in the same workshop.
+   Existing anchors, controls, contact links and audio state remain the source of truth. */
+
+/* Fabrication bay: the screen and its project information are one unit.
+   The selection rail resembles a physical conveyor, not a second portfolio grid. */
+.scene-portfolio{
+ background:radial-gradient(ellipse at 38% 22%,#203b3b 0%,#071b1d 66%);
+ padding:clamp(18px,3.1vh,38px) var(--room-edge) clamp(25px,4vh,48px);
+ justify-content:center;gap:clamp(13px,2vh,22px);
+}
+.assembly-title{
+ width:min(100%,1500px);margin:0 auto;
+ font-family:PopDisplay,'Arial Narrow',Arial,sans-serif;
+ font-size:clamp(36px,4.2vw,64px);line-height:.98;letter-spacing:-.015em;
+ text-transform:uppercase;color:var(--fg);
+}
+.assembly-stage{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,23vw,325px);
+ width:min(100%,1500px);margin:0 auto;align-items:center;gap:clamp(12px,2.2vw,32px);
+}
+.assembly-stage .portfolio-workstation{width:100%;max-width:none;margin:0;min-width:0}
+.assembly-stage .machine-art{box-shadow:0 10px 26px #0004;transition:box-shadow .24s}
+.assembly-stage[data-assembly="assembling"] .machine-art{box-shadow:0 0 24px #ff762f32,0 10px 26px #0005}
+.assembly-stage #machine-screen-image{object-fit:contain;background:#0b1011}
+.assembly-control{
+ min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ padding:clamp(15px,2vw,28px);gap:10px;
+ border-left:2px solid var(--pink);background:linear-gradient(100deg,#1b3333,#0b2325 80%);
+ box-shadow:inset 0 1px 0 #ffffff0c,inset 0 -1px 0 #0007;
+}
+.assembly-kind{font-size:11px;letter-spacing:.065em;color:var(--pink);font-weight:700;line-height:1.35;margin:0}
+.assembly-control #machine-project{
+ display:block;font-family:PopDisplay,'Arial Narrow',Arial,sans-serif;font-weight:700;
+ font-size:clamp(30px,3.4vw,52px);line-height:.98;letter-spacing:-.015em;
+ text-transform:uppercase;overflow-wrap:anywhere;min-width:0
+}
+.assembly-description{margin:0;color:var(--muted);font-size:clamp(12px,1vw,15px);line-height:1.5}
+.assembly-control .button{align-self:stretch;justify-content:space-between;min-height:48px;margin-top:4px}
+.assembly-control .button::after{content:"↗";font:700 17px/1 Space,Arial,sans-serif}
+.assembly-state{font-size:12px;line-height:1.35;min-height:16px;margin:0;color:#ffc08f}
+.assembly-stage[data-assembly="error"] .assembly-state{color:#ffb09a}
+.portfolio-rail{
+ display:block;margin:0 auto;max-width:1500px;width:100%;min-width:0;
+}
+.assembly-pick{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--fg)}
+.project-rail{
+ position:relative;gap:8px;padding:9px 9px 12px;
+ border-top:2px solid #677675;border-bottom:3px solid #63716e;
+ background:repeating-linear-gradient(90deg,#14292b 0 19px,#0a1e20 19px 22px);
+ box-shadow:inset 0 4px 9px #0008,0 9px 18px #0003;
+}
+.project-unit{
+ position:relative;min-width:0;padding:5px;background:linear-gradient(180deg,#193133,#0a2023);
+ border-color:#526262;box-shadow:0 3px 0 #0004;transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.project-unit img{display:block;border:1px solid #6a77765e;object-fit:cover}
+.project-unit span{padding:8px 3px 9px;min-height:31px;font-size:clamp(11px,.95vw,13px);line-height:1.2;color:var(--fg)}
+.project-unit[aria-pressed=true]{
+ border-color:var(--pink);box-shadow:inset 0 -3px 0 var(--pink),0 0 12px #ff762f22;background:#244143
+}
+.project-unit:focus-visible{outline:2px solid #ffbd89;outline-offset:2px}
+.project-unit:hover{border-color:#ffbd89;background:#203a3b}
+.project-unit:active{box-shadow:inset 0 0 0 2px #ff762f88}
+.assembly-stage .machine-screen.is-assembling #machine-screen-image{
+ visibility:visible;animation:machine-laser-reveal .95s cubic-bezier(.25,.65,.2,1) both
+}
+.assembly-stage .machine-screen.is-assembling .machine-part{display:none}
+.assembly-stage .machine-screen.is-assembling .machine-scan{
+ animation:machine-scan .92s .04s ease-in-out both;
+ background:linear-gradient(90deg,transparent 45%,#ff762f4d 48%,#ffd6ae 50%,#ff762f22 52%,transparent 55%);
+}
+@keyframes machine-laser-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(min-width:768px){
+ .assembly-stage .portfolio-workstation .machine-art{aspect-ratio:2.1}
+}
+@media(min-width:768px) and (max-width:1050px){
+ .assembly-stage{grid-template-columns:minmax(0,1fr) minmax(210px,29%)}
+ .project-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .project-unit span{font-size:11px}
+}
+@media(max-width:767px){
+ .scene-portfolio{justify-content:flex-start;min-height:calc(100svh - var(--header-size));padding:18px 14px 75px;gap:14px}
+ .assembly-title{font-size:clamp(33px,9vw,47px)}
+ .assembly-stage{grid-template-columns:minmax(0,1fr);gap:9px}
+ .assembly-stage .portfolio-workstation .machine-art{aspect-ratio:3/2}
+ .assembly-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px 12px;padding:15px}
+ .assembly-kind,.assembly-description,.assembly-state{grid-column:1/-1}
+ .assembly-control #machine-project{grid-column:1/-1;font-size:clamp(29px,8vw,39px)}
+ .assembly-description{font-size:14px}
+ .assembly-control .button{grid-column:1/-1;width:100%;justify-content:space-between;min-height:48px}
+ .assembly-state:empty{min-height:0;display:none}
+ .project-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+ .project-unit{grid-template-columns:clamp(48px,17vw,76px) minmax(0,1fr);grid-template-rows:auto;min-height:58px;padding:5px;align-items:center}
+ .project-unit span{padding:4px 3px;min-height:0;font-size:11px;overflow-wrap:anywhere}
+}
+
+/* Engineering console: compact physical switches, clear selected states,
+   a separate readout and native, keyboard-accessible form controls. */
+body[data-machine-room="configure"] main{
+ background:radial-gradient(ellipse at 80% 8%,#213b3a,#071b1d 67%);
+}
+#cotizador{background:transparent}
+#cotizador .section-head{max-width:1100px}
+#cotizador .section-head h2{font-size:clamp(44px,5.1vw,80px)}
+#cotizador .quote-layout{
+ gap:clamp(14px,2.1vw,30px);grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);align-items:start
+}
+#cotizador .quote-form{
+ min-width:0;border:1px solid #687d786b;border-top:3px solid #9caaa2;
+ background:linear-gradient(135deg,#152f31,#0a2023 62%);
+ padding:clamp(16px,2.25vw,32px);box-shadow:inset 0 2px 0 #ffffff0e,0 12px 30px #0004
+}
+#cotizador .quote-mode{background:#071719;padding:5px;gap:5px;border:1px solid #647471;border-bottom:2px solid #526564}
+#cotizador .quote-mode label{
+ min-height:67px;padding:12px;gap:8px;border:1px solid #667873;
+ background:linear-gradient(180deg,#213c3e,#12292c);box-shadow:0 2px 0 #0005
+}
+#cotizador .quote-mode label:has(:checked){
+ background:#ff762f;color:#071b1d;border-color:#ffaf76;box-shadow:inset 0 -3px 0 #c34a17
+}
+#cotizador .quote-mode label:has(:checked) .pop-service-copy small{color:#071b1d}
+#cotizador .pop-service-title{font-family:PopDisplay,'Arial Narrow',Arial,sans-serif;font-size:clamp(21px,2.1vw,30px);line-height:1.03}
+#cotizador .quote-group legend,#cotizador .quote-group>label{font-weight:700;font-size:15px}
+#cotizador .quote-fields .quote-group{border-color:#6276715c}
+#cotizador .quote-option,#cotizador .quote-checks label{
+ position:relative;box-shadow:inset 0 -2px 0 #0005;transition:background-color .18s,border-color .18s,box-shadow .18s
+}
+#cotizador .quote-option{min-height:70px}
+#cotizador .quote-option:has(:checked),#cotizador .quote-checks label:has(:checked){
+ background:#183a3b;box-shadow:inset 3px 0 0 var(--pink),inset 0 -1px 0 #0005
+}
+#cotizador .quote-option:hover,#cotizador .quote-checks label:hover{border-color:#ffb681}
+#cotizador .quote-form :is(select,input[type=text],textarea){
+ background:#081b1e;border-color:#72908a88;box-shadow:inset 0 2px 6px #0004
+}
+#cotizador .quote-form select{color-scheme:dark}
+#cotizador .quote-summary{
+ min-width:0;border:1px solid #b0b8a585;border-top:3px solid var(--pink);
+ background:linear-gradient(180deg,#173234,#081c1e 45%);
+ box-shadow:inset 0 2px 0 #ffffff0d,0 15px 40px #0006;
+ padding:clamp(17px,2.4vw,32px);
+}
+#cotizador .quote-summary h3{font-size:clamp(28px,3vw,45px);line-height:1;margin-bottom:16px}
+#cotizador .quote-amount{
+ border:1px solid #bdb19a44;background:repeating-linear-gradient(0deg,#ffffff05 0px,#ffffff05 1px,transparent 1px,transparent 5px),#061719;
+ box-shadow:inset 0 0 12px #0006;padding:clamp(14px,2vw,24px)
+}
+#cotizador .quote-amount-row{flex-wrap:wrap;gap:6px 10px;align-items:baseline;min-width:0}
+#cotizador .quote-amount-row strong{
+ font-variant-numeric:tabular-nums;font-size:clamp(38px,5.1vw,74px);line-height:1.02;
+ text-shadow:0 0 17px #ff762f30;overflow-wrap:anywhere
+}
+#cotizador .quote-amount-row #quote-currency{font-size:14px;letter-spacing:.045em}
+#cotizador .quote-amount-label{font-size:13px;color:#d4e2d8}
+#cotizador .quote-send{min-height:53px;justify-content:space-between;white-space:normal}
+#cotizador :is(.quote-stepper button,.quote-stepper input){min-height:44px}
+@media(max-width:767px){
+ #cotizador .quote-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ #cotizador .quote-form{padding:13px}
+ #cotizador .quote-mode label{padding:9px;min-height:70px}
+ #cotizador .quote-mode-mark{display:none}
+ #cotizador .quote-option{min-height:56px}
+ #cotizador .quote-summary{position:static;padding:19px}
+ #cotizador .quote-amount-row strong{font-size:clamp(39px,12vw,62px)}
+ #cotizador .quote-send{min-height:52px}
+}
+
+/* Sound room: an original photograph of the mastering studio, the actual
+   turntable/cover and real playback-driven visualizer within an analog rack. */
+body[data-machine-room="sound"] main{
+ background:radial-gradient(ellipse at 25% 15%,#33332a,#071b1d 64%);
+}
+body[data-machine-room="sound"] #sound{
+ width:100%;max-width:none;
+ padding-inline:var(--room-edge);
+ background-color:#071b1d;
+ background-image:linear-gradient(180deg,#071b1d90 0%,#071b1d50 13%,#071b1ddc 58%,#071b1d 100%),url('sound-studio.webp');
+ background-size:100% 840px,100% auto;
+ background-position:center top;background-repeat:no-repeat;
+}
+#sound>.section-head{max-width:1500px;margin-inline:auto;min-height:clamp(150px,28vh,235px);display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;text-align:right}
+#sound>.section-head h2{font-size:clamp(45px,5.5vw,84px);max-width:720px;text-shadow:0 3px 20px #000}
+#sound>.section-head .section-note{margin-top:13px;text-shadow:0 2px 8px #000;max-width:60ch;color:#eee5d7}
+#sound .machine-deck{
+ background:linear-gradient(145deg,#1d3333f5,#0b1b1ef7 72%);border:1px solid #8d9381;border-top:3px solid #b8beb0;
+ padding:clamp(14px,2.4vw,32px);gap:clamp(14px,2.3vw,32px);
+ box-shadow:inset 0 0 0 4px #0b1b1e,0 16px 45px #0008
+}
+#sound .cover-wrap{
+ background:linear-gradient(155deg,#07171a,#253635 65%,#0c2021);
+ border:1px solid #81918a66;border-bottom:3px solid #576760;
+ padding:clamp(10px,1.45vw,20px);min-width:0;
+ box-shadow:inset 0 3px 11px #0007
+}
+#sound .pop-record-layout{--sleeve-width:67%;--vinyl-size:68%;aspect-ratio:100/68}
+#sound .cover-caption{margin-top:12px;display:inline-flex}
+#sound .music-console{
+ min-width:0;border-left:1px solid #bba67d58;
+ padding-left:clamp(15px,2.5vw,37px);
+}
+#sound .music-console h3{font-size:clamp(28px,3.5vw,50px);line-height:1.05;overflow-wrap:anywhere}
+#sound #visualizer{
+ position:relative;isolation:isolate;min-height:68px;overflow:hidden;
+ padding:10px 9px;border:1px solid #71847788;background:
+ repeating-linear-gradient(0deg,transparent 0 16px,#ffae7210 17px 18px),
+ repeating-linear-gradient(90deg,transparent 0 25px,#ffae720c 26px 27px),#051416;
+ box-shadow:inset 0 2px 9px #0009;transition:border-color .2s,box-shadow .2s
+}
+#sound .music-playing #visualizer{border-color:#ff8b45a0;box-shadow:inset 0 0 13px #ff762f12}
+#sound .visualizer i{background:#c9c4aa}
+#sound .visualizer.reacting i:nth-child(4n){background:#ff762f}
+#sound .pop-player{
+ background:linear-gradient(180deg,#283e3e,#0b2023);border:1px solid #788783;
+ border-bottom:3px solid #556661;padding:10px;box-shadow:inset 0 1px 0 #ffffff10
+}
+#sound .pop-player-button{background:#081c1f;box-shadow:inset 0 -2px 0 #0005}
+#sound .pop-player-button.pop-play{background:#ff762f;box-shadow:inset 0 -3px 0 #a9421c}
+#sound .pop-player input[type=range]{--yellow:#ff762f}
+#sound .track-directory{
+ background:#0a1d1f;border-top:1px solid #8d93815c;padding:17px 12px 12px;min-width:0;
+}
+#sound .track-option{border-color:#52625f88;min-height:57px}
+#sound .track-option.active{box-shadow:inset 3px 0 0 #ff762f}
+#sound .music-prices,#sound>.fine,#sound>.quote-inline-link{
+ max-width:1500px;margin-inline:auto;
+}
+@media(max-width:767px){
+ body[data-machine-room="sound"] #sound{
+  background-size:100% 640px,auto 550px;background-position:center top;
+ }
+ #sound>.section-head{min-height:190px;text-align:left;align-items:flex-start;justify-content:flex-end}
+ #sound>.section-head h2{font-size:clamp(40px,10.5vw,60px);max-width:100%}
+ #sound>.section-head .section-note{color:#f1e8d9}
+ #sound .machine-deck{padding:13px;gap:18px}
+ #sound .cover-wrap{padding:11px}
+ #sound .music-console{border-left:0;border-top:1px solid #9c9a7e66;padding:17px 0 0}
+ #sound #visualizer{min-height:64px}
+ #sound .track-directory{padding:12px 7px 8px}
+}
+
+/* Last station: return to the same fabrication hall as the introduction,
+   but from a different cinematic composition. The contact information stays live. */
+body[data-machine-room="contact"] #contacto{
+ min-height:clamp(400px,calc(100svh - var(--header-size) - 36px),660px);
+ width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.58fr);
+ align-items:end;gap:clamp(20px,4vw,70px);
+ background-color:#071b1d;
+ background-image:linear-gradient(90deg,#071b1df8 0%,#071b1de3 38%,#071b1d65 68%,#071b1d35 100%),
+ linear-gradient(0deg,#071b1de8 0%,transparent 50%),url('workshop.webp');
+ background-position:center,center,center 46%;background-size:cover;background-repeat:no-repeat;
+ padding:clamp(34px,6vh,80px) var(--room-edge);border-top:0;isolation:isolate
+}
+#contacto:after{display:none}
+#contacto>div{max-width:760px}
+#contacto h2{font-size:clamp(49px,6.4vw,100px);line-height:.94;max-width:12ch;text-shadow:0 3px 22px #000;margin-block:12px 19px}
+#contacto p:not(.section-kicker){max-width:45ch;color:#f0e6d3;text-shadow:0 2px 9px #000}
+#contacto .button{min-height:53px}
+#contacto .contact-number{
+ justify-self:end;align-self:end;min-width:0;max-width:100%;text-align:right;
+ padding:18px clamp(16px,2vw,30px);margin:0;
+ border-left:2px solid var(--pink);border-top:1px solid #8c9a9070;
+ background:#071b1ddc;color:var(--fg);text-shadow:0 2px 8px #000;
+ font-size:clamp(30px,4.5vw,65px);line-height:1.04;
+}
+#contacto .contact-number:hover{color:#ffb783}
+#contacto .contact-number:focus-visible{outline:2px solid #ffb783;outline-offset:3px}
+@media(max-width:767px){
+ body[data-machine-room="contact"] #contacto{
+  grid-template-columns:minmax(0,1fr);min-height:0;align-items:start;gap:24px;
+  padding:clamp(156px,29vh,225px) 19px 45px;
+  background-image:linear-gradient(180deg,#071b1d08 0%,#071b1d55 14%,#071b1df5 47%,#071b1d 86%),url('workshop.webp');
+  background-size:100% 100%,auto 430px;background-position:center,center top;
+ }
+ #contacto h2{font-size:clamp(45px,11.5vw,66px);line-height:.94;max-width:100%;margin-block:10px 14px}
+ #contacto .contact-number{font-size:clamp(31px,10vw,48px);text-align:left;justify-self:start;padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .assembly-stage .machine-art,.project-unit,#cotizador .quote-option,#cotizador .quote-checks label,#sound #visualizer{transition:none}
+ .assembly-stage .machine-screen.is-assembling #machine-screen-image{animation:none;clip-path:none}
+ .assembly-stage .machine-screen.is-assembling .machine-scan{display:none;animation:none}
+}
