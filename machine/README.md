@@ -15,3 +15,5 @@ The old build.py is the v1 generator; do not run it on v2. The three HTML docume
 Room navigation (v2.1): native scrolling into a visible next-room boundary automatically advances with a fade. The explicit next link also works with keyboard; the footer follows the final room. Movement is skipped with reduced motion, and the scroll trigger does not fire while editing form controls or using a dialog/menu.
 
 Room navigation (v2.2): reverse scrolling reveals the previous-room boundary and returns to the preceding room's end, with the same transition. Forward arrivals start below the previous boundary, keeping the original scene framing.
+
+Mobile menu (v2.3): cinematic machine background, route imagery, larger type, and priority order consistent with desktop. All three locales retain working navigation. The browser theme color is set to the same #071b1d background as MACHINE's header; external browser chrome remains controlled by the browser/app.

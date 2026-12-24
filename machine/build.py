@@ -31,7 +31,7 @@ for lang,filename in [('es','index.html'),('en','en.html'),('fr','fr.html')]:
  for x in p.xpath('//head/meta[@content]'):
   v=x.get('content')
   if '/hant-corp/pop/' in v:x.set('content',v.replace('/pop/','/machine/').replace('/hero.webp','/machine.webp'))
-  if x.get('name')=='theme-color':x.set('content','#081e21')
+  if x.get('name')=='theme-color':x.set('content','#071b1d')
   if x.get('name')=='color-scheme':x.set('content','dark')
   if x.get('property')=='og:image:width':x.set('content','1440')
   if x.get('property')=='og:image:height':x.set('content','960')
