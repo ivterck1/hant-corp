@@ -287,12 +287,94 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  .muse-portrait,.muse-portrait img{animation:none!important;transform:none!important;transition:none!important}
  main .section.pop-entered::before,main .section.pop-entered .section-kicker{animation:none!important}
 }
-.muse-turn{position:absolute;bottom:15px;left:15px;z-index:3;border:1px solid var(--accent);background:var(--paper);color:var(--accent);min-height:44px;padding:8px 13px;border-radius:100px;font:700 12px/1 Space,Arial,sans-serif;cursor:pointer}
-.muse-turn:hover{background:var(--accent);color:#fff}
-.muse-turn-dialog{background:var(--paper);color:var(--ink);padding:16px;border:1px solid var(--ink);width:min(93vw,420px);max-height:90dvh;overflow:auto}
-.muse-turn-dialog::backdrop{background:#171510b8}
-.muse-turn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.muse-turn-head h2{font-size:clamp(20px,6vw,28px);line-height:1.08}
-.muse-turn-head button{min-height:44px;padding:8px 14px;flex:none}
-.muse-turn-dialog img{display:block;max-width:100%;height:auto;margin:auto}
-@media(max-width:767px){.muse-turn{bottom:8px;left:10px;min-height:40px}}
+/* V2: the motion study is the hero itself, not a separate dialog. */
+.muse-portrait{position:relative;aspect-ratio:5/4}
+.muse-portrait>img:first-child{width:100%;height:100%;object-fit:contain;animation:none}
+.muse-portrait>.muse-animated-portrait{
+ position:absolute;left:4.5%;bottom:-8.2%;width:91%;height:auto;aspect-ratio:1;object-fit:contain;
+ animation:none!important;pointer-events:none;
+}
+.muse-portrait>.muse-animated-portrait[hidden]{display:none!important}
+.muse-art.has-rotation .muse-portrait>img:first-child{opacity:0}
+.muse-art.has-rotation .muse-orbit{opacity:.35}
+.muse-art.has-rotation .muse-portrait{will-change:transform}
+@media(max-width:767px){
+ .muse-portrait{width:100%;max-width:100%;aspect-ratio:5/4}
+ .muse-portrait>.muse-animated-portrait{width:91%;left:4.5%}
+}
+/* The vinyl held by the sculpture is an actual transport button. The still
+   illustration stays beneath a subtle animated sheen, preserving her hand. */
+#sound .section-head{min-height:0;max-width:100%;margin-bottom:clamp(20px,3vw,38px)}
+#sound .section-head h2{max-width:1060px}
+#sound .section-head .section-note{max-width:700px}
+#sound .sound-stage{
+ display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.18fr);
+ align-items:center;gap:clamp(18px,3.2vw,50px);
+ padding:clamp(18px,2.8vw,38px);background:#181511;border:1px solid #e6d7c541
+}
+.muse-record-station{min-width:0;align-self:center;display:grid;gap:8px;justify-items:center}
+.muse-disc-art{width:100%;position:relative;isolation:isolate;aspect-ratio:760/695}
+.muse-disc-art>img{display:block;width:100%;height:100%;object-fit:contain}
+.muse-disc-play{
+ position:absolute;z-index:2;left:56.6%;top:30.1%;width:41%;height:45.2%;border-radius:50%;
+ border:0;padding:0;background:transparent;cursor:pointer;color:#1a100c;display:grid;place-items:center;
+ touch-action:manipulation;--disc-progress:0%;
+}
+.muse-disc-play:focus-visible{outline:3px solid #ffb98c;outline-offset:4px}
+.muse-disc-mask{
+ position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;
+ /* Keep reflected light off the statue's fingers at lower right. */
+ clip-path:polygon(0 0,100% 0,100% 43%,80% 43%,75% 50%,68% 55%,61% 64%,72% 71%,68% 100%,0 100%);
+}
+.muse-disc-sheen{
+ position:absolute;inset:2%;border-radius:50%;opacity:0;
+ background:conic-gradient(from 0deg,transparent 0deg,#fff2 37deg,transparent 75deg,transparent 168deg,#fff3 206deg,transparent 252deg,transparent);
+ mask-image:radial-gradient(circle,transparent 0 32%,#000 38% 90%,transparent 100%);
+ animation:muse-disc-rotate 3.1s linear infinite;animation-play-state:paused;
+}
+.muse-disc-play.disc-spinning .muse-disc-sheen{opacity:.85;animation-play-state:running}
+.muse-disc-center{
+ position:relative;z-index:1;width:33%;min-width:44px;aspect-ratio:1;display:grid;place-items:center;
+ border-radius:50%;background:#ff610e;border:1px solid #ff9d61;
+ box-shadow:0 0 0 0 #ff6a2844;color:#20130b;transform:translate(-3%,-1%);
+ transition:box-shadow .2s,background .2s;
+}
+.muse-disc-center:before{
+ content:"";position:absolute;inset:-4px;border-radius:50%;
+ background:conic-gradient(#ffd6ab var(--disc-progress),transparent 0);
+ mask-image:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px),#000 100%,transparent 100%);
+}
+.muse-disc-play:hover .muse-disc-center{background:#ff935a;box-shadow:0 0 0 6px #ff6a2844}
+.muse-disc-play:active .muse-disc-center{box-shadow:0 0 0 4px #ff6a2877}
+.muse-disc-glyph{position:relative;width:42%;height:42%;display:block}
+.muse-disc-glyph:before{content:"";position:absolute;left:31%;top:9%;border-top:clamp(6px,1.15vw,12px) solid transparent;border-bottom:clamp(6px,1.15vw,12px) solid transparent;border-left:clamp(10px,1.6vw,19px) solid currentColor}
+.muse-disc-play.is-playing .muse-disc-glyph:before{inset:12% 18%;border:0;border-inline:clamp(3px,.45vw,6px) solid currentColor}
+.muse-disc-hint{font-size:12px;line-height:1.35;color:#dccab9;text-align:center;margin:0}
+@keyframes muse-disc-rotate{to{transform:rotate(360deg)}}
+.muse-now-playing{display:grid;grid-template-columns:clamp(68px,7.5vw,105px) minmax(0,1fr);gap:clamp(10px,1.8vw,20px);align-items:center;margin-bottom:15px}
+.muse-track-copy{min-width:0}
+#sound .muse-track-copy .section-kicker{font-size:12px;margin-bottom:7px}
+#sound .muse-track-copy h3{font-size:clamp(24px,3.25vw,48px);line-height:1.04;overflow-wrap:anywhere}
+#sound .muse-current-cover{width:100%;max-width:none;margin:0;align-self:center;padding:0}
+.muse-cover-frame{width:100%;aspect-ratio:1;position:relative;overflow:hidden;border:1px solid #fff5}
+#sound #track-cover{width:100%;height:100%;object-fit:cover;display:block;box-shadow:none}
+#sound #track-cover-fallback{width:100%;height:100%;padding:5px;background:#403225;border:none;display:grid;align-content:space-between;overflow:hidden}
+#sound #track-cover-fallback>span{font-size:8px}
+#sound #track-cover-fallback>strong{font-size:clamp(10px,1.3vw,16px);line-height:1.02}
+#sound .muse-current-cover .cover-caption{font-size:9px;line-height:1.15;background:none;color:#d5c8bb;padding:0;margin-top:4px}
+#sound .track-directory{grid-column:1/-1;margin-top:3px}
+@media(max-width:900px) and (min-width:768px){#sound .sound-stage{gap:18px;padding:18px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+@media(max-width:767px){
+ #sound .sound-stage{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px}
+ .muse-disc-art{max-width:420px}
+ .muse-record-station{gap:4px}
+ .muse-disc-hint{font-size:11px}
+ .muse-now-playing{grid-template-columns:72px minmax(0,1fr);gap:12px;margin-bottom:10px}
+ #sound .muse-track-copy h3{font-size:clamp(24px,7.3vw,35px)}
+ .muse-disc-glyph:before{border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid currentColor}
+ .muse-disc-play.is-playing .muse-disc-glyph:before{border-inline:4px solid currentColor}
+}
+@media(prefers-reduced-motion:reduce){
+ .muse-disc-sheen{animation:none!important;opacity:0!important}
+ .muse-disc-center{transition:none}
+}

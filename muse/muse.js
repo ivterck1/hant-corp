@@ -5,17 +5,17 @@
  const art=document.getElementById('muse-art');
  const toggle=document.getElementById('muse-motion');
  const portrait=art?.querySelector('img');
- const turnButton=document.getElementById('muse-turn');
- const turnDialog=document.getElementById('muse-turn-dialog');
- const turnImage=document.getElementById('muse-turn-image');
- turnButton?.addEventListener('click',()=>{
-  if(!turnDialog||!turnImage)return;
-  turnImage.src=turnImage.dataset.src;
-  turnDialog.showModal();
- });
- document.getElementById('muse-turn-close')?.addEventListener('click',()=>turnDialog?.close());
- turnDialog?.addEventListener('close',()=>{turnImage?.removeAttribute('src');turnButton?.focus({preventScroll:true})});
-
+ const animated=art?.querySelector('#muse-hero-animated');
+ let animationFailed=false;
+ const connection=navigator.connection;
+ const canAnimate=()=>enabled&&visible&&!document.hidden&&!motion.matches&&!connection?.saveData;
+ function showAnimation(){
+  const show=canAnimate()&&!animationFailed&&animated?.complete&&animated.naturalWidth>0;
+  if(animated)animated.hidden=!show;
+  art?.classList.toggle('has-rotation',Boolean(show));
+ }
+ animated?.addEventListener('load',showAnimation);
+ animated?.addEventListener('error',()=>{animationFailed=true;if(animated) animated.hidden=true;art?.classList.remove('has-rotation')});
  let enabled=!motion.matches, visible=true, frame=0, nextX=0,nextY=0;
  const copy={
   es:{motion:'Movimiento',on:'Pausar movimiento',off:'Activar movimiento',alt:'Escultura de mármol con flores y cintas naranjas'},
@@ -29,11 +29,14 @@
   if(toggle){toggle.setAttribute('aria-label',enabled?c.on:c.off);toggle.title=enabled?c.on:c.off;toggle.setAttribute('aria-pressed',String(enabled));toggle.lastElementChild.textContent=enabled?'Ⅱ':'▶'}
  }
  function sync(){
-  const active=enabled&&visible&&!document.hidden&&!motion.matches;
+  const active=canAnimate();
   art?.classList.toggle('motion-active',active);
   art?.classList.toggle('motion-off',!active);
-  if(toggle)toggle.hidden=motion.matches;
-  if(turnButton)turnButton.hidden=motion.matches;
+  if(toggle)toggle.hidden=motion.matches||Boolean(connection?.saveData);
+  if(animated){
+   if(active&&!animationFailed){if(!animated.getAttribute('src'))animated.src=animated.dataset.src;showAnimation();}
+   else{animated.hidden=true;animated.removeAttribute('src');art?.classList.remove('has-rotation');}
+  }
   if(!active){art?.style.setProperty('--rx','0deg');art?.style.setProperty('--ry','0deg')}
   translate();
  }
@@ -52,9 +55,51 @@
  toggle?.addEventListener('click',()=>{enabled=!enabled;sync()});
  document.addEventListener('hant:language',translate);
  document.addEventListener('visibilitychange',sync);
- motion.addEventListener('change',()=>{enabled=!motion.matches;if(motion.matches&&turnDialog?.open)turnDialog.close();sync()});
+ motion.addEventListener('change',()=>{enabled=!motion.matches;sync()});
+ connection?.addEventListener?.('change',sync);
  if(art&&'IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.05}).observe(art);
  sync();
+ // The sculpture's actual vinyl is the main playback surface.
+ const disc=document.getElementById('muse-disc-play');
+ const recordStation=document.querySelector('.muse-record-station');
+ const player=document.getElementById('audio');
+ const transport=document.getElementById('pop-play');
+ const playCopy={
+  es:['Reproducir','Pausar','Toca el vinilo para escuchar','Toca el vinilo para pausar','Escultura de mármol con audífonos y un disco de vinilo'],
+  en:['Play','Pause','Tap the record to listen','Tap the record to pause','Marble sculpture wearing headphones and holding a vinyl record'],
+  fr:['Écouter','Mettre en pause','Touchez le vinyle pour écouter','Touchez le vinyle pour mettre en pause','Sculpture de marbre avec un casque et un disque vinyle']
+ };
+ const discHint=recordStation?.querySelector('.muse-disc-hint');
+ const discArt=recordStation?.querySelector('img');
+ let discVisible=true, discPlaying=false;
+ function syncDisc(){
+  if(!disc||!player)return;
+  const requested=!player.paused&&!player.ended;
+  const wording=playCopy[document.documentElement.lang]||playCopy.es;
+  const label=wording[requested?1:0];
+  if(discHint)discHint.textContent=wording[requested?3:2];
+  if(discArt)discArt.alt=wording[4];
+  disc.setAttribute('aria-label',label);
+  disc.setAttribute('aria-pressed',String(requested));
+  disc.title=label;
+  disc.classList.toggle('is-playing',requested);
+  disc.classList.toggle('disc-spinning',discPlaying&&requested&&discVisible&&!document.hidden&&!motion.matches);
+  const percent=Number.isFinite(player.duration)&&player.duration>0?Math.min(100,player.currentTime/player.duration*100):0;
+  disc.style.setProperty('--disc-progress',percent+'%');
+ }
+ if(disc&&player){
+  disc.addEventListener('click',()=>{if(transport&&!transport.disabled)transport.click();else if(player.paused||player.ended)player.play().catch(()=>{});else player.pause();});
+  player.addEventListener('playing',()=>{discPlaying=true;syncDisc()});
+  ['pause','ended','waiting','error','emptied','seeking'].forEach(type=>player.addEventListener(type,()=>{discPlaying=false;syncDisc()}));
+  ['play','timeupdate','durationchange','loadedmetadata'].forEach(type=>player.addEventListener(type,syncDisc));
+  player.addEventListener('seeked',()=>{discPlaying=!player.paused&&!player.ended&&player.readyState>=3;syncDisc()});
+  document.addEventListener('hant:language',syncDisc);
+  document.addEventListener('visibilitychange',syncDisc);
+  motion.addEventListener('change',syncDisc);
+  if('IntersectionObserver' in window&&recordStation)new IntersectionObserver(entries=>{discVisible=entries[0].isIntersecting;syncDisc()},{threshold:.05}).observe(recordStation);
+  discPlaying=!player.paused&&!player.ended&&player.readyState>=3;
+  syncDisc();
+ }
  // Progressive enhancement for the two native quote selects. Keep their IDs,
  // names, option values and change events intact for quote.js and no-JS fallback.
  const quoteSelectors=[];

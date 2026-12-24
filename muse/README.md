@@ -7,3 +7,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 - Mobile menu uses MACHINE's viewport locking; dock and music controls follow the approved POP implementation. Custom inline quote selects and sticky mobile readout use MACHINE's proven controls with a new palette.
 - No autoplay audio. Test noindex retained. Shared assets and price logic are not modified.
 - First draft, pending visual approval and higher-resolution animated hero if requested.
+
+## V2
+- The original 12-frame turn study now loads directly in the hero only when it is visible and motion is enabled. The high-resolution source stays available as a still fallback; the experimental 352px loop is visibly softer at desktop sizes, pending a future higher-resolution video or 3D animation.
+- The female sculpture is integrated into the existing HANT SOUND player. The record itself is a keyboard-accessible play/pause button, with a rotating reflected highlight and progress indicator linked to the existing audio element. The original cover is retained as a smaller now-playing thumbnail. No new songs or playback streams are introduced.
