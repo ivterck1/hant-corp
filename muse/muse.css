@@ -406,3 +406,170 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  #sound #muse-volume-value{grid-column:3;grid-row:1;align-self:end}
  #sound #pop-volume{grid-column:2/4;grid-row:2}
 }
+
+/* V5 · Gallery chapters. The established MUSE artwork, colours and type
+   guide the surrounding sections; portfolio demos and functional controls are unchanged. */
+.muse-gallery-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.muse-heading-copy{min-width:0}
+#proyectos,#web,#proceso,#faq,#contacto{position:relative}
+#proyectos .muse-gallery-heading{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,24%);align-items:center;
+ gap:clamp(18px,4vw,64px);padding-bottom:clamp(12px,2vw,26px);
+}
+.muse-portfolio-artwork{
+ height:clamp(145px,19vw,265px);position:relative;isolation:isolate;
+ display:grid;place-items:center;
+}
+.muse-portfolio-artwork::before{
+ content:"";position:absolute;z-index:-1;width:72%;aspect-ratio:1;background:#e6d3ba;border-radius:50%;
+ transform:translate(9%,-2%);
+}
+.muse-portfolio-art{object-fit:contain;max-width:100%}
+#proyectos .project-group-label{
+ color:var(--accent);font-weight:700;letter-spacing:.025em;font-size:13px;
+}
+#proyectos .project-group:nth-child(2){padding-top:clamp(12px,2vw,25px);border-top:1px solid #17151042}
+#proyectos .project-group-options .work-option .pop-card-image{
+ border-radius:0;border-top-width:5px;box-shadow:0 8px 22px #422b1718;
+}
+#proyectos .project-group-options .work-option:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+#proyectos .work-option>span:last-child{color:var(--accent)}
+#proyectos .project-group:first-child .work-option:nth-child(2){margin-top:clamp(0px,1.7vw,25px)}
+#proyectos .project-group:first-child .work-option:nth-child(3){margin-top:clamp(0px,.8vw,12px)}
+
+/* A museum plinth for the Essential offer; custom commissions on the opposite wall. */
+#web{background:#eee0ce}
+#web .web-offer{align-items:stretch;gap:clamp(24px,4vw,62px);padding-top:clamp(20px,3vw,42px)}
+#web .essential{
+ --fg:#fff3e5;--muted:#e1d2c2;--pink:#ff9c68;
+ position:relative;background:#181511;color:var(--fg);border:0;border-top:5px solid var(--accent);
+ padding:clamp(24px,3.5vw,48px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ box-shadow:0 12px 30px #422b1715;
+}
+#web .essential .package-name{color:#ffbc97}
+#web .essential .price{color:#ff9c68;line-height:1.07;max-width:100%;overflow-wrap:anywhere}
+#web .essential .price small{color:var(--fg)}
+#web .essential h3{color:var(--fg);font-style:italic;line-height:1.1}
+#web .essential .feature-list{width:100%;color:var(--fg)}
+#web .essential .feature-list span::before{color:#ff9c68}
+#web .essential .fine{color:var(--muted)}
+#web .essential .button.primary{background:#ff995e;color:#181511;border-color:#ff995e}
+#web .essential .button.primary:hover{background:#fff3e5;color:#181511;border-color:#fff3e5}
+#web .essential .button:focus-visible{outline-color:#ffbc97}
+#web .muse-web-offers{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0}
+.muse-web-artwork{position:relative;isolation:isolate;height:clamp(145px,18vw,245px);overflow:hidden;display:grid;place-items:center}
+.muse-web-artwork::before{
+ content:"";position:absolute;z-index:-1;width:clamp(120px,15vw,206px);aspect-ratio:1;
+ background:#d25021;border-radius:50%;transform:translate(20%,6%);
+}
+.muse-web-art{max-width:100%;object-fit:contain;object-position:center}
+#web .custom-offers article{padding-block:clamp(14px,1.6vw,23px)}
+#web .custom-offers h3{font-style:italic;font-size:clamp(30px,3.7vw,51px);line-height:1.06}
+#web .custom-offers h3 span{color:var(--accent)}
+#web .custom-offers a{color:#a3320c}
+
+/* Quote: the page becomes a warm drafting desk, with a precise dark readout. */
+#cotizador{background:var(--paper)}
+#cotizador .section-head{border-bottom:1px solid #17151066;padding-bottom:20px}
+#cotizador .quote-form{background:#fff7ed;border:1px solid #17151065}
+#cotizador .quote-mode label:has(:checked){background:#181511;color:#fff3e5;box-shadow:inset 0 -4px 0 #ff995e}
+#cotizador .quote-form .quote-option:has(:checked),#cotizador .quote-form .quote-checks label:has(:checked){
+ border-color:#c4380a;background:#ffdfca;color:#171510;
+}
+#cotizador .quote-summary{
+ --fg:#fff3e5;--muted:#e1d2c2;--line:#f7ecdc32;--pink:#ff9c68;
+ background:#181511;color:var(--fg);border:1px solid #181511;border-top:5px solid var(--accent);box-shadow:none;
+}
+#cotizador .quote-summary h3{color:var(--fg);font-style:italic;line-height:1.1}
+#cotizador .quote-summary .quote-amount{
+ background:transparent;padding:0 0 18px;border:0;border-bottom:1px solid var(--line);
+}
+#cotizador .quote-summary .quote-amount-row strong{color:#ff9c68}
+#cotizador .quote-summary :is(.quote-amount-label,.quote-breakdown dt,.quote-terms,.quote-helper,.quote-message){color:var(--muted)}
+#cotizador .quote-summary .quote-breakdown>div{border-color:var(--line)}
+#cotizador .quote-summary .quote-send{background:#ff995e;color:#181511;border-color:#ff995e}
+#cotizador .quote-summary .quote-send:hover{background:#fff3e5;color:#181511;border-color:#fff3e5}
+#cotizador .quote-summary :is(a,summary):focus-visible{outline-color:#ffbc97}
+
+/* Sound remains the approved artwork-first player, with the same controls. */
+#sound .section-head{padding-bottom:20px;border-bottom:1px solid #f7ecdc35}
+#sound .music-prices .music-price{font-style:italic;color:#ffbc97}
+#sound .music-prices .price-name{color:#ffbc97}
+
+/* Process: a sculpture study and a vertically composed three-step sequence. */
+#proceso{background:#eee0ce}
+#proceso .muse-process-layout{
+ display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+ align-items:center;gap:clamp(22px,5vw,84px);
+}
+.muse-process-artwork{
+ position:relative;isolation:isolate;width:100%;height:clamp(240px,32vw,440px);
+ display:grid;place-items:center;overflow:hidden;
+}
+.muse-process-artwork::before{
+ content:"";position:absolute;z-index:-1;width:70%;max-width:380px;aspect-ratio:1;border-radius:50%;background:#e2c7ad;
+}
+.muse-process-art{height:100%;width:100%;object-fit:contain}
+#proceso .process-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0;counter-reset:muse-step}
+#proceso .process-list li{counter-increment:muse-step;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start;column-gap:16px;padding:22px 0;border-color:#17151065}
+#proceso .process-list li::before{content:counter(muse-step,decimal-leading-zero);grid-column:1;grid-row:1/3;color:var(--accent);align-self:start;font-size:clamp(25px,3vw,43px);line-height:1}
+#proceso .process-list h3{grid-column:2;margin:0 0 7px;font-size:clamp(26px,3.4vw,44px);line-height:1.08;font-style:italic}
+#proceso .process-list p{grid-column:2;margin:0;color:var(--muted)}
+#proceso .process-list li:last-child{border-bottom:1px solid #17151065}
+
+/* The FAQ stays quiet; the typography and accents belong to the same composition. */
+#faq .section-head{border-bottom:1px solid #17151066;padding-bottom:20px}
+#faq .faq-group h3{font-family:PopDisplay,Space,Arial,sans-serif;font-style:italic;font-size:clamp(26px,3vw,39px);color:var(--ink);margin-bottom:14px}
+#faq .faq-item summary{font-weight:700}
+#faq .faq-item summary::after{color:var(--accent);font-size:27px}
+#faq .faq-item[open] summary{color:var(--accent)}
+#faq .faq-item p{color:var(--muted)}
+#faq .faq-item summary:hover{color:var(--accent)}
+#faq .quote-inline-link{color:var(--accent)}
+
+/* Contact: the final gallery piece, set against the existing vermilion field. */
+#contacto{
+ grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+ align-items:center;gap:clamp(24px,5vw,72px);background:#c4380a;
+}
+#contacto .muse-contact-visual{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.muse-contact-artwork{height:clamp(180px,26vw,360px);position:relative;isolation:isolate;display:grid;place-items:center}
+.muse-contact-artwork::before{content:"";position:absolute;z-index:-1;width:77%;height:72%;background:#181511;border-radius:50%;transform:rotate(-9deg)}
+.muse-contact-art{object-fit:contain}
+#contacto .contact-number{margin:0;text-align:center;font-size:clamp(32px,4.8vw,69px);line-height:1.02;white-space:normal}
+#contacto .contact-number:hover{color:#fff3e5;text-decoration:underline;text-underline-offset:6px}
+#contacto :is(a,button):focus-visible{outline-color:#fff3e5}
+.footer{padding-block:clamp(21px,3vw,42px);border-top:1px solid #17151040}
+.footer-meta{align-items:center;column-gap:clamp(18px,3.5vw,50px)}
+.footer-meta .small-logo{font-size:clamp(28px,3.9vw,50px)}
+
+/* Entrance once per chapter. Never animate a form, the player, or the sticky dock. */
+@media(prefers-reduced-motion:no-preference){
+ main .section.pop-entered .muse-gallery-art{animation:muse-gallery-arrive .68s cubic-bezier(.18,.72,.23,1) both}
+ @keyframes muse-gallery-arrive{from{transform:translateY(14px) rotate(-2deg);opacity:.45}to{transform:translateY(0) rotate(0);opacity:1}}
+}
+@media(max-width:767px){
+ #proyectos .muse-gallery-heading{grid-template-columns:minmax(0,1fr) minmax(85px,28%);align-items:end;gap:6px;padding-bottom:16px}
+ #proyectos .muse-gallery-heading h2{font-size:clamp(35px,9vw,62px);line-height:1.06}
+ #proyectos .muse-gallery-heading .section-note{margin-top:8px}
+ .muse-portfolio-artwork{height:clamp(95px,29vw,170px);align-self:center}
+ #proyectos .project-group:first-child .work-option:nth-child(n){margin-top:0}
+ #web .web-offer{gap:24px}
+ #web .essential{padding:22px}
+ #web .essential .price{font-size:clamp(45px,12vw,70px)}
+ #web .muse-web-artwork{height:clamp(160px,46vw,265px)}
+ #web .custom-offers h3{font-size:36px}
+ #cotizador .quote-summary{position:static}
+ #cotizador .quote-summary .quote-send{white-space:normal}
+ #sound .section-head,#faq .section-head,#cotizador .section-head{padding-bottom:15px}
+ #proceso .muse-process-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .muse-process-artwork{height:clamp(180px,55vw,305px)}
+ #proceso .process-list li{grid-template-columns:43px minmax(0,1fr);column-gap:9px;padding:16px 0}
+ #proceso .process-list li::before{font-size:28px}
+ #proceso .process-list h3{font-size:clamp(25px,7.5vw,37px)}
+ #contacto{grid-template-columns:minmax(0,1fr);gap:14px}
+ #contacto .muse-contact-visual{gap:6px}
+ .muse-contact-artwork{height:clamp(140px,46vw,270px)}
+ #contacto .contact-number{text-align:left;font-size:clamp(38px,10.5vw,58px)}
+ .footer-meta{padding-right:0}
+}

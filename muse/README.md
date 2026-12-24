@@ -18,3 +18,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 
 ## V4
 - The museum-style sculpture is displayed exactly as illustrated. No transparent rotation layer, focus ring or transport icon is drawn on the vinyl. A single accessible button covers the artwork and a concise play/pause caption below it; focus is shown on the caption only. The existing waveform and volume control retain their behavior.
+
+## V5
+- Expanded the neoclassical editorial language to the existing gallery, web offers, quote, process, FAQ, contact and footer. Four original sculpture cutouts, with individually optimized lazy-loaded WebP assets, mark selected chapters without competing with demo thumbnails.
+- Existing routes, section order, form fields, calculation logic, prices, track list, player, mobile dock, and navigation remain unchanged. New artwork is decorative and excluded from accessibility names. One-time entry animations respect reduced motion.
