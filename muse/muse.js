@@ -308,3 +308,38 @@
  });
 
 })();
+
+/* V6 — one-time lateral editorial title reveals. Content and controls are never hidden. */
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.matches||!('IntersectionObserver' in window)||
+    !window.CSS?.supports('clip-path','inset(0 100% 0 0)'))return;
+ const ids=['proyectos','web','cotizador','sound','proceso','faq','contacto'];
+ const titles=ids.map((id,index)=>{
+  const section=document.getElementById(id);
+  const heading=section?.querySelector('.section-head h2')||section?.querySelector('h2');
+  return heading?{heading,direction:index%2===0?'left':'right'}:null;
+ }).filter(Boolean);
+ if(!titles.length)return;
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const heading=entry.target;
+   heading.classList.remove('muse-title-waiting');
+   heading.classList.add('muse-title-entered');
+   observer.unobserve(heading);
+  }
+ },{threshold:0.08,rootMargin:'-62px 0px -7% 0px'});
+ for(const {heading,direction} of titles){
+  heading.classList.add('muse-title-reveal','muse-title-waiting');
+  heading.dataset.museDirection=direction;
+  observer.observe(heading);
+ }
+ // Switching to reduced motion must immediately restore every title.
+ function restoreTitles(){
+  if(!reduced.matches)return;
+  observer.disconnect();
+  titles.forEach(({heading})=>heading.classList.remove('muse-title-waiting','muse-title-entered'));
+ }
+ reduced.addEventListener?.('change',restoreTitles);
+})();

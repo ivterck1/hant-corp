@@ -573,3 +573,40 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  #contacto .contact-number{text-align:left;font-size:clamp(38px,10.5vw,58px)}
  .footer-meta{padding-right:0}
 }
+
+/* V6 — lateral reveals on section titles only. Keep the surrounding layout
+   stationary; the gallery art retains its existing gentle independent entry. */
+body.ready main .section.reveal,
+body.ready main .section.reveal:not(.visible){
+ opacity:1;transform:none;transition:none;
+}
+main .section [data-fx="title"].fx-seen{
+ animation:none;opacity:1;transform:none;clip-path:none;
+}
+@media(prefers-reduced-motion:no-preference){
+ main .section .muse-title-reveal{
+  --muse-title-mask:inset(-.22em 100% -.22em 0);
+  --muse-title-shift:-18px;
+ }
+ main .section .muse-title-reveal[data-muse-direction="right"]{
+  --muse-title-mask:inset(-.22em 0 -.22em 100%);
+  --muse-title-shift:18px;
+ }
+ main .section .muse-title-reveal.muse-title-waiting{
+  clip-path:var(--muse-title-mask);opacity:0;
+ }
+ main .section .muse-title-reveal.muse-title-entered{
+  animation:muse-title-unveil .86s cubic-bezier(.19,1,.27,1) backwards;
+ }
+ @keyframes muse-title-unveil{
+  from{clip-path:var(--muse-title-mask);transform:translateX(var(--muse-title-shift));opacity:.58}
+  to{clip-path:inset(-.22em -.22em -.22em -.22em);transform:translateX(0);opacity:1}
+ }
+ @media(max-width:767px){
+  main .section .muse-title-reveal{--muse-title-shift:-9px}
+  main .section .muse-title-reveal[data-muse-direction="right"]{--muse-title-shift:9px}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ main .section .muse-title-reveal{animation:none!important;clip-path:none!important;transform:none!important;opacity:1!important}
+}

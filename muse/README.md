@@ -22,3 +22,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V5
 - Expanded the neoclassical editorial language to the existing gallery, web offers, quote, process, FAQ, contact and footer. Four original sculpture cutouts, with individually optimized lazy-loaded WebP assets, mark selected chapters without competing with demo thumbnails.
 - Existing routes, section order, form fields, calculation logic, prices, track list, player, mobile dock, and navigation remain unchanged. New artwork is decorative and excluded from accessibility names. One-time entry animations respect reduced motion.
+
+## V6
+- Seven main section headings are revealed behind a horizontal mask, alternating from left and right once per visit. Independent gallery artwork motion and interactive feedback remain intact.
+- The surrounding section and header do not translate or disappear as a whole. Uses a single heading observer and CSS animation with no additional library, reduced-motion fallback, and visible headings on browsers without scripting or clip-path.
