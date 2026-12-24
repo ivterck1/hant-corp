@@ -309,7 +309,7 @@
 
 })();
 
-/* V6 — one-time lateral editorial title reveals. Content and controls are never hidden. */
+/* V6.1 — observe the unmasked headings, then start their one-time reveal. */
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if(reduced.matches||!('IntersectionObserver' in window)||
@@ -325,13 +325,13 @@
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
    const heading=entry.target;
-   heading.classList.remove('muse-title-waiting');
-   heading.classList.add('muse-title-entered');
+   // The target must remain unclipped while observed. Unobserve first, then animate.
    observer.unobserve(heading);
+   heading.classList.add('muse-title-entered');
   }
- },{threshold:0.08,rootMargin:'-62px 0px -7% 0px'});
+ },{threshold:0.02,rootMargin:'-50px 0px 0px 0px'});
  for(const {heading,direction} of titles){
-  heading.classList.add('muse-title-reveal','muse-title-waiting');
+  heading.classList.add('muse-title-reveal');
   heading.dataset.museDirection=direction;
   observer.observe(heading);
  }
@@ -339,7 +339,7 @@
  function restoreTitles(){
   if(!reduced.matches)return;
   observer.disconnect();
-  titles.forEach(({heading})=>heading.classList.remove('muse-title-waiting','muse-title-entered'));
+  titles.forEach(({heading})=>heading.classList.remove('muse-title-entered'));
  }
  reduced.addEventListener?.('change',restoreTitles);
 })();

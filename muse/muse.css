@@ -592,11 +592,9 @@ main .section [data-fx="title"].fx-seen{
   --muse-title-mask:inset(-.22em 0 -.22em 100%);
   --muse-title-shift:18px;
  }
- main .section .muse-title-reveal.muse-title-waiting{
-  clip-path:var(--muse-title-mask);opacity:0;
- }
+ /* Keep untriggered headings visible; clipping is confined to the keyframes. */
  main .section .muse-title-reveal.muse-title-entered{
-  animation:muse-title-unveil .86s cubic-bezier(.19,1,.27,1) backwards;
+  animation:muse-title-unveil .92s cubic-bezier(.2,.76,.25,1);
  }
  @keyframes muse-title-unveil{
   from{clip-path:var(--muse-title-mask);transform:translateX(var(--muse-title-shift));opacity:.58}

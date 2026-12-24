@@ -26,3 +26,6 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V6
 - Seven main section headings are revealed behind a horizontal mask, alternating from left and right once per visit. Independent gallery artwork motion and interactive feedback remain intact.
 - The surrounding section and header do not translate or disappear as a whole. Uses a single heading observer and CSS animation with no additional library, reduced-motion fallback, and visible headings on browsers without scripting or clip-path.
+
+## V6.1
+- Fix: completely clipping an observed heading prevented IntersectionObserver from reporting a visible intersection. Keep every heading normally visible until its real entry, unobserve it, and then animate the mask. Titles cannot remain hidden because a reveal did not trigger.
