@@ -302,8 +302,7 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  .muse-portrait{width:100%;max-width:100%;aspect-ratio:5/4}
  .muse-portrait>.muse-animated-portrait{width:91%;left:4.5%}
 }
-/* The vinyl held by the sculpture is an actual transport button. The still
-   illustration stays beneath a subtle animated sheen, preserving her hand. */
+/* The sculpture and vinyl are the existing audio transport, with controls below the artwork. */
 #sound .section-head{min-height:0;max-width:100%;margin-bottom:clamp(20px,3vw,38px)}
 #sound .section-head h2{max-width:1060px}
 #sound .section-head .section-note{max-width:700px}
@@ -312,42 +311,35 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  align-items:center;gap:clamp(18px,3.2vw,50px);
  padding:clamp(18px,2.8vw,38px);background:#181511;border:1px solid #e6d7c541
 }
-.muse-record-station{min-width:0;align-self:center;display:grid;gap:8px;justify-items:center}
-.muse-disc-art{width:100%;position:relative;isolation:isolate;aspect-ratio:760/695}
+/* The original artwork stays completely unaltered: playback UI lives below it. */
+.muse-record-station{min-width:0;align-self:center;display:grid;justify-items:center}
+.muse-disc-art{display:block;width:100%;aspect-ratio:760/695}
 .muse-disc-art>img{display:block;width:100%;height:100%;object-fit:contain}
 .muse-disc-play{
- position:absolute;z-index:2;left:56.6%;top:30.1%;width:41%;height:45.2%;border-radius:50%;
- border:0;padding:0;background:transparent;cursor:pointer;color:#1a100c;display:grid;place-items:center;
- touch-action:manipulation;-webkit-tap-highlight-color:transparent;appearance:none;
+ display:grid;justify-items:center;gap:8px;width:100%;min-width:0;border:0;padding:0;
+ cursor:pointer;color:#fff3e5;background:transparent;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;appearance:none;
 }
 .muse-disc-play:focus,.muse-disc-play:focus-visible{outline:none;box-shadow:none}
-.muse-disc-play:focus-visible .muse-disc-center{outline:2px dashed #fff0dc;outline-offset:3px}
-.muse-disc-mask{
- position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;
- /* Keep reflected light off the statue's fingers at lower right. */
- clip-path:polygon(0 0,100% 0,100% 43%,80% 43%,75% 50%,68% 55%,61% 64%,72% 71%,68% 100%,0 100%);
+.muse-disc-hint{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:40px;padding:6px 12px;font-size:12px;line-height:1.35;color:#e5d5c6;
+ border:1px solid transparent;border-radius:80px;text-align:center;
 }
-.muse-disc-sheen{
- position:absolute;inset:5%;border-radius:50%;opacity:0;
- background:conic-gradient(from 0deg,transparent 0deg,#fff2 37deg,transparent 80deg,transparent 168deg,#fff2 206deg,transparent 252deg,transparent);
- mask-image:radial-gradient(circle,transparent 0 32%,#000 38% 90%,transparent 100%);
- animation:muse-disc-rotate 3.1s linear infinite;animation-play-state:paused;
+.muse-disc-play:focus-visible .muse-disc-hint{outline:2px solid #ffd2b4;outline-offset:2px}
+@media(hover:hover){.muse-disc-play:hover .muse-disc-hint{border-color:#ff995e;color:#fff3e5}}
+.muse-disc-play.is-playing .muse-disc-hint{color:#ffbc97}
+.muse-disc-glyph{
+ display:grid;place-items:center;flex:none;width:22px;height:22px;
+ background:#ff995e;color:#181511;border-radius:50%;
 }
-.muse-disc-play.disc-spinning .muse-disc-sheen{opacity:.28;animation-play-state:running}
-/* Use the original orange label in the artwork, not a second painted disc. */
-.muse-disc-center{
- position:absolute;z-index:1;left:48.5%;top:47.3%;width:30%;min-width:36px;aspect-ratio:1;
- display:grid;place-items:center;border:0;border-radius:50%;background:transparent;
- color:#1b100a;transform:translate(-50%,-50%);box-shadow:none;
- transition:transform .18s ease;
+.muse-disc-glyph:before{
+ content:"";display:block;width:0;height:0;border-top:5px solid transparent;
+ border-bottom:5px solid transparent;border-left:8px solid currentColor;transform:translateX(1px);
 }
-@media(hover:hover){.muse-disc-play:hover .muse-disc-center{transform:translate(-50%,-50%) scale(1.08)}}
-.muse-disc-play:active .muse-disc-center{transform:translate(-50%,-50%) scale(.96)}
-.muse-disc-glyph{position:relative;width:42%;height:42%;display:block}
-.muse-disc-glyph:before{content:"";position:absolute;left:31%;top:9%;border-top:clamp(6px,1.15vw,12px) solid transparent;border-bottom:clamp(6px,1.15vw,12px) solid transparent;border-left:clamp(10px,1.6vw,19px) solid currentColor}
-.muse-disc-play.is-playing .muse-disc-glyph:before{inset:12% 18%;border:0;border-inline:clamp(3px,.45vw,6px) solid currentColor}
-.muse-disc-hint{font-size:12px;line-height:1.35;color:#dccab9;text-align:center;margin:0}
-@keyframes muse-disc-rotate{to{transform:rotate(360deg)}}
+.muse-disc-play.is-playing .muse-disc-glyph:before{
+ width:9px;height:10px;border:0;border-inline:3px solid currentColor;transform:none;
+}
 .muse-now-playing{display:grid;grid-template-columns:clamp(68px,7.5vw,105px) minmax(0,1fr);gap:clamp(10px,1.8vw,20px);align-items:center;margin-bottom:15px}
 .muse-track-copy{min-width:0}
 #sound .muse-track-copy .section-kicker{font-size:12px;margin-bottom:7px}
@@ -364,16 +356,10 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
 @media(max-width:767px){
  #sound .sound-stage{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px}
  .muse-disc-art{max-width:420px}
- .muse-record-station{gap:4px}
- .muse-disc-hint{font-size:11px}
+ .muse-disc-play{gap:4px}
+ .muse-disc-hint{min-height:44px;font-size:12px}
  .muse-now-playing{grid-template-columns:72px minmax(0,1fr);gap:12px;margin-bottom:10px}
  #sound .muse-track-copy h3{font-size:clamp(24px,7.3vw,35px)}
- .muse-disc-glyph:before{border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid currentColor}
- .muse-disc-play.is-playing .muse-disc-glyph:before{border-inline:4px solid currentColor}
-}
-@media(prefers-reduced-motion:reduce){
- .muse-disc-sheen{animation:none!important;opacity:0!important}
- .muse-disc-center{transition:none}
 }
 
 

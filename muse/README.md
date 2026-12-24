@@ -15,3 +15,6 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V3
 - Preserve the original vinyl artwork and label, remove the artificial outer/center rings, and keep a subtle reflection only while the track plays. Play/pause remains interactive, with keyboard focus visible on the central label.
 - The volume control is now a full-width visible row on desktop and mobile, with a mute toggle and percentage readout synchronized to the existing audio element. Shared player, tracks and other themes are unchanged.
+
+## V4
+- The museum-style sculpture is displayed exactly as illustrated. No transparent rotation layer, focus ring or transport icon is drawn on the vinyl. A single accessible button covers the artwork and a concise play/pause caption below it; focus is shown on the caption only. The existing waveform and volume control retain their behavior.

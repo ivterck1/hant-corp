@@ -69,9 +69,8 @@
   en:['Play','Pause','Tap the record to listen','Tap the record to pause','Marble sculpture wearing headphones and holding a vinyl record'],
   fr:['Écouter','Mettre en pause','Touchez le vinyle pour écouter','Touchez le vinyle pour mettre en pause','Sculpture de marbre avec un casque et un disque vinyle']
  };
- const discHint=recordStation?.querySelector('.muse-disc-hint');
+ const discHint=recordStation?.querySelector('.muse-disc-hint-text');
  const discArt=recordStation?.querySelector('img');
- let discVisible=true, discPlaying=false;
  function syncDisc(){
   if(!disc||!player)return;
   const requested=!player.paused&&!player.ended;
@@ -83,19 +82,11 @@
   disc.setAttribute('aria-pressed',String(requested));
   disc.title=label;
   disc.classList.toggle('is-playing',requested);
-  disc.classList.toggle('disc-spinning',discPlaying&&requested&&discVisible&&!document.hidden&&!motion.matches);
  }
  if(disc&&player){
   disc.addEventListener('click',()=>{if(transport&&!transport.disabled)transport.click();else if(player.paused||player.ended)player.play().catch(()=>{});else player.pause();});
-  player.addEventListener('playing',()=>{discPlaying=true;syncDisc()});
-  ['pause','ended','waiting','error','emptied','seeking'].forEach(type=>player.addEventListener(type,()=>{discPlaying=false;syncDisc()}));
-  ['play','timeupdate','durationchange','loadedmetadata'].forEach(type=>player.addEventListener(type,syncDisc));
-  player.addEventListener('seeked',()=>{discPlaying=!player.paused&&!player.ended&&player.readyState>=3;syncDisc()});
+  ['play','playing','pause','ended','error','emptied','loadedmetadata'].forEach(type=>player.addEventListener(type,syncDisc));
   document.addEventListener('hant:language',syncDisc);
-  document.addEventListener('visibilitychange',syncDisc);
-  motion.addEventListener('change',syncDisc);
-  if('IntersectionObserver' in window&&recordStation)new IntersectionObserver(entries=>{discVisible=entries[0].isIntersecting;syncDisc()},{threshold:.05}).observe(recordStation);
-  discPlaying=!player.paused&&!player.ended&&player.readyState>=3;
   syncDisc();
  }
  // Visible volume readout and mute reuse the original range and single audio element.
