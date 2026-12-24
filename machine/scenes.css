@@ -208,3 +208,50 @@ body[data-machine-room]:not([data-machine-room="contact"]) .footer{display:none}
  .header #nav>.machine-nav-link{grid-template-columns:minmax(0,1fr) 74px 20px;column-gap:7px;padding-left:9px;font-size:25px}
  .header #nav>.machine-nav-link[href="#contacto"]{grid-template-columns:minmax(0,1fr) 20px}
 }
+
+
+/* Desktop station console. One continuous rail, accessible real links;
+   no new layout or behavior on the approved mobile navigation. */
+@media(min-width:768px){
+ .header #nav{
+  display:flex;align-items:stretch;gap:0;flex:0 1 auto;min-width:0;
+  border:1px solid #54696875;background:#0b2325;
+  box-shadow:inset 0 1px 0 #f5e6cc0c;
+ }
+ .header #nav>.machine-nav-link{
+  display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;
+  min-height:44px;min-width:0;padding:0 clamp(10px,1.15vw,18px);
+  border:0;border-right:1px solid #54696860;
+  color:var(--fg);font-family:PopDisplay,'Arial Narrow',Space,Arial,sans-serif;
+  font-size:clamp(16px,1.4vw,20px);line-height:1;letter-spacing:.025em;
+  text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  transition:color .18s,background-color .18s;
+ }
+ .header #nav>.machine-nav-link:last-of-type{border-right:0}
+ .header #nav>.machine-nav-link::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#ff762f0a,#ff762f21);opacity:0;
+  transition:opacity .19s ease;
+ }
+ .header #nav>.machine-nav-link::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;width:auto;height:2px;
+  background:linear-gradient(90deg,#ff762f,#ffc08f 65%,#ff762f);
+  box-shadow:0 0 7px #ff762f50;transform:scaleX(0);transform-origin:left center;
+  transition:transform .24s cubic-bezier(.2,.75,.35,1);pointer-events:none;
+ }
+ .header #nav>.machine-nav-link:hover,.header #nav>.machine-nav-link:focus-visible,
+ .header #nav>.machine-nav-link[aria-current="location"]{color:var(--pink)}
+ .header #nav>.machine-nav-link:hover::before,.header #nav>.machine-nav-link:focus-visible::before,
+ .header #nav>.machine-nav-link[aria-current="location"]::before{opacity:1}
+ .header #nav>.machine-nav-link:hover::after,.header #nav>.machine-nav-link:focus-visible::after,
+ .header #nav>.machine-nav-link[aria-current="location"]::after{transform:scaleX(1)}
+ .header #nav>.machine-nav-link:focus-visible{outline:2px solid #ffb988;outline-offset:-3px}
+ .header #nav>.machine-nav-link:active{background-color:#ff762f15}
+}
+@media(min-width:768px) and (max-width:1240px){
+ .header .header-inner{gap:12px}
+ .header #nav>.machine-nav-link{font-size:clamp(14px,1.35vw,17px);padding-inline:clamp(8px,.9vw,12px)}
+}
+@media(min-width:768px) and (prefers-reduced-motion:reduce){
+ .header #nav>.machine-nav-link,.header #nav>.machine-nav-link::before,.header #nav>.machine-nav-link::after{transition:none}
+}

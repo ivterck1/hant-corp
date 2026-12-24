@@ -27,3 +27,5 @@ Scene transition (v2.6): replaces the opaque shutter with a transparent 155 ms f
 Scene transition (v2.7): removes backdrop blur completely. Only a translucent orange edge glow remains (105 ms onset, 210 ms fade) and incoming room sections settle by 6 px in the travel direction, with 96% to 100% opacity. No solid overlay, filters or changes to the fixed dock.
 
 Room order (v2.8): Entry → HANT WEB packages → portfolio → configurator → SOUND → contact. The existing web offer becomes an independent room before projects; the new menu link and compact mobile rows match the route sequence. The hero “View projects” and “Get a quote” shortcuts continue to link directly to their intended destinations. All package prices and terms are unchanged.
+
+Desktop navigation (v2.9): the five room links form a continuous segmented industrial console, using the existing display typeface, subtle metal dividers, persistent orange active state and a short animated light indicator. Keyboard focus and reduced motion are supported. The mobile selector, links, locales and route JS are unchanged.
