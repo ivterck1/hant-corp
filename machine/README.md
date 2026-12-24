@@ -23,3 +23,5 @@ Hero video (v2.4): original user-supplied landscape and portrait clips transcode
 Scene transition (v2.5): a fast, directional orange-edged industrial shutter (200 ms cover, 260 ms reveal) runs for room boundary scroll, explicit links, menu/CTA navigation and hash history. Actual room/scroll restoration occurs only while covered. Native scrolling, keyboard links, header and fixed dock remain unchanged; reduced motion and unsupported Web Animations API fall back to instant navigation.
 
 Scene transition (v2.6): replaces the opaque shutter with a transparent 155 ms focus/glow onset and 210 ms refocus fade. The viewport-local backdrop softly blurs at the swap, with a restrained orange edge glow. No layout movement or extra media; browsers without backdrop-filter retain the glow. Existing route and scroll behavior is preserved, including reduced-motion instant transitions.
+
+Scene transition (v2.7): removes backdrop blur completely. Only a translucent orange edge glow remains (105 ms onset, 210 ms fade) and incoming room sections settle by 6 px in the travel direction, with 96% to 100% opacity. No solid overlay, filters or changes to the fixed dock.

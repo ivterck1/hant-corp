@@ -25,7 +25,7 @@
  prevRoom.innerHTML='<span class="room-prev-label"></span><strong class="room-prev-name"></strong><span class="room-prev-arrow" aria-hidden="true">↑</span>';
  main.prepend(prevRoom);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- // Transparent focus pulse. It never captures pointer events or covers the dock.
+ // Sharp edge pulse. It never captures pointer events or covers the dock.
  const pulse=document.createElement('div');
  pulse.className='machine-pulse';
  pulse.hidden=true;
@@ -90,7 +90,7 @@
  }
 
  let current='',transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
- let pulseAnimation=null,transitionEpoch=0,pendingSwap=null,navigationEpoch=0;
+ let pulseAnimation=null,incomingAnimations=[],transitionEpoch=0,pendingSwap=null,navigationEpoch=0;
  function adjacentInfo(direction){
   const i=rooms.findIndex(r=>r.room===current);
   return i<0?null:rooms[i+direction]||null;
@@ -121,6 +121,7 @@
   transitionEpoch++;
   if(pulseAnimation)pulseAnimation.cancel();
   pulseAnimation=null;pendingSwap=null;
+  incomingAnimations.forEach(animation=>animation.cancel());incomingAnimations=[];
   transitioning=false;pulse.hidden=true;
  }
  function revealPulse(epoch){
@@ -142,7 +143,7 @@
   pendingSwap=swap;transitioning=true;pulse.hidden=false;
   pulseAnimation=pulse.animate(
    [{opacity:0},{opacity:1}],
-   {duration:155,easing:'ease-out',fill:'forwards'}
+   {duration:105,easing:'ease-out',fill:'forwards'}
   );
   pulseAnimation.finished.then(()=>{
    if(epoch!==transitionEpoch)return;
@@ -157,6 +158,7 @@
   const navigation=++navigationEpoch,epoch=transitionEpoch;
   const id=hashId(),room=roomFor(id);
   const changed=current!==room;
+  const travel=direction||Math.sign(rooms.findIndex(r=>r.room===room)-rooms.findIndex(r=>r.room===current))||1;
   const gateFocused=direction&&(document.activeElement===nextRoom||document.activeElement===prevRoom);
   current=room;
   // Suppress route-triggered scrolling and residual momentum before arming the next gate.
@@ -182,7 +184,21 @@
     const heading=visible[direction<0?visible.length-1:0]?.querySelector('h1,h2');
     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
    }
-   if(animated)requestAnimationFrame(()=>revealPulse(epoch));
+   if(animated&&epoch===transitionEpoch){
+    // A six-pixel directional entrance, keeping text sharp and the dock stationary.
+    if(!motion.matches){
+     for(const section of sections.filter(s=>!s.hidden)){
+      if(typeof section.animate!=='function')continue;
+      const animation=section.animate(
+       [{translate:'0 '+(6*travel)+'px',opacity:.96},{translate:'0 0px',opacity:1}],
+       {duration:190,easing:'cubic-bezier(.18,.65,.35,1)'}
+      );
+      animation.finished.catch(()=>{});
+      incomingAnimations.push(animation);
+     }
+    }
+    requestAnimationFrame(()=>revealPulse(epoch));
+   }
   });
   syncHeroVideo();
  }
