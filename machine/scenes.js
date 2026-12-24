@@ -25,6 +25,63 @@
  prevRoom.innerHTML='<span class="room-prev-label"></span><strong class="room-prev-name"></strong><span class="room-prev-arrow" aria-hidden="true">↑</span>';
  main.prepend(prevRoom);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ // One muted, device-specific video. Never request either file outside the entry.
+ const heroVideo=document.getElementById('entry-video');
+ const videoToggle=document.getElementById('entry-video-toggle');
+ const mobileVideo=matchMedia('(max-width: 767px)');
+ const videoLabels={es:['Pausar video','Reproducir video'],en:['Pause video','Play video'],fr:['Mettre la vidéo en pause','Lire la vidéo']};
+ let videoReady=document.readyState==='complete',videoVisible=true,userPaused=false,videoRequested='',playPending=false;
+ function labelVideo(){
+  if(!videoToggle)return;
+  const playing=!userPaused;
+  const label=(videoLabels[document.documentElement.lang]||videoLabels.es)[playing?0:1];
+  videoToggle.setAttribute('aria-label',label);
+  videoToggle.title=label;
+  videoToggle.firstElementChild.textContent=playing?'Ⅱ':'▶';
+ }
+ function syncHeroVideo(){
+  if(!heroVideo||!videoToggle)return;
+  const permitted=!motion.matches&&!navigator.connection?.saveData;
+  const active=videoReady&&permitted&&current==='entry'&&!document.hidden&&videoVisible;
+  videoToggle.hidden=!videoReady||!permitted||current!=='entry';
+  if(!permitted){
+   heroVideo.pause();heroVideo.hidden=true;
+   if(videoRequested){videoRequested='';heroVideo.removeAttribute('src');heroVideo.load();}
+   labelVideo();return;
+  }
+  if(!active||userPaused){heroVideo.pause();labelVideo();return;}
+  const source=mobileVideo.matches?'media/hero-mobile.mp4':'media/hero-desktop.mp4';
+  if(videoRequested!==source){
+   heroVideo.hidden=true;
+   heroVideo.muted=true;
+   heroVideo.src=source;
+   videoRequested=source;
+   playPending=false;
+  }
+  if(heroVideo.paused&&!playPending){
+   playPending=true;
+   const requested=videoRequested;
+   heroVideo.play().catch(err=>{
+    if(err.name==='AbortError'||requested!==videoRequested)return;
+    heroVideo.hidden=true;userPaused=true;labelVideo();
+   }).finally(()=>{if(requested===videoRequested)playPending=false;});
+  }
+  labelVideo();
+ }
+ heroVideo?.addEventListener('playing',()=>{
+  if(current==='entry'&&!userPaused&&!motion.matches&&!document.hidden&&videoVisible)heroVideo.hidden=false;
+ });
+ heroVideo?.addEventListener('error',()=>{heroVideo.hidden=true;userPaused=true;labelVideo();});
+ videoToggle?.addEventListener('click',()=>{userPaused=!userPaused;syncHeroVideo();});
+ document.addEventListener('visibilitychange',syncHeroVideo);
+ mobileVideo.addEventListener('change',syncHeroVideo);
+ motion.addEventListener('change',syncHeroVideo);
+ navigator.connection?.addEventListener?.('change',syncHeroVideo);
+ if(!videoReady)window.addEventListener('load',()=>{videoReady=true;syncHeroVideo();},{once:true});
+ if('IntersectionObserver' in window&&heroVideo){
+  new IntersectionObserver(entries=>{videoVisible=entries[0].isIntersecting;syncHeroVideo();},{threshold:0}).observe(document.getElementById('inicio'));
+ }
+
  let current='',transitionTimer=0,transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
  function adjacentInfo(direction){
   const i=rooms.findIndex(r=>r.room===current);
@@ -89,13 +146,7 @@
     transitioning=false;
    });
   });
-  // Future Flow video is only loaded after a source is explicitly supplied.
-  const video=document.getElementById('entry-video');
-  if(video?.getAttribute('src')) {
-   if(room==='entry'&&!motion.matches){
-    video.hidden=false;video.play().catch(()=>video.hidden=true);
-   }else{video.pause();video.hidden=true;}
-  }
+  syncHeroVideo();
  }
  function goAdjacent(direction){
   const adjacent=adjacentInfo(direction);
@@ -166,6 +217,7 @@
    node.textContent=node.getAttribute('data-machine-'+l)||node.getAttribute('data-machine-es');
   });
   updateBoundaries();
+  labelVideo();
  }
  document.addEventListener('hant:language',localize);
  window.addEventListener('hashchange',()=>navigate());
