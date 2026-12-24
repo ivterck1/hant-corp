@@ -25,6 +25,16 @@
  prevRoom.innerHTML='<span class="room-prev-label"></span><strong class="room-prev-name"></strong><span class="room-prev-arrow" aria-hidden="true">↑</span>';
  main.prepend(prevRoom);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ // One visual layer, outside the content. It never captures pointer events.
+ const shutter=document.createElement('div');
+ shutter.className='machine-shutter';
+ shutter.hidden=true;
+ shutter.setAttribute('aria-hidden','true');
+ const shutterPanel=document.createElement('div');
+ shutterPanel.className='machine-shutter-panel';
+ shutter.append(shutterPanel);
+ document.body.append(shutter);
+
  // One muted, device-specific video. Never request either file outside the entry.
  const heroVideo=document.getElementById('entry-video');
  const videoToggle=document.getElementById('entry-video-toggle');
@@ -82,7 +92,8 @@
   new IntersectionObserver(entries=>{videoVisible=entries[0].isIntersecting;syncHeroVideo();},{threshold:0}).observe(document.getElementById('inicio'));
  }
 
- let current='',transitionTimer=0,transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
+ let current='',transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
+ let shutterAnimation=null,shutterDirection=1,transitionEpoch=0,pendingSwap=null,navigationEpoch=0;
  function adjacentInfo(direction){
   const i=rooms.findIndex(r=>r.room===current);
   return i<0?null:rooms[i+direction]||null;
@@ -110,14 +121,47 @@
   return Math.max(roomStart(),boundaryY-document.documentElement.clientHeight);
  }
  function cancelTransition(){
-  clearTimeout(transitionTimer);transitionTimer=0;
-  transitioning=false;main.classList.remove('room-leaving');
+  transitionEpoch++;
+  if(shutterAnimation)shutterAnimation.cancel();
+  shutterAnimation=null;pendingSwap=null;
+  transitioning=false;shutter.hidden=true;
  }
- function navigate(direction=0){
-  if(!direction)cancelTransition();
-  let id='inicio';try{id=decodeURIComponent(location.hash.slice(1)||'inicio')}catch{}
-  const room=roomFor(id);
+ function revealShutter(epoch){
+  if(epoch!==transitionEpoch||!transitioning)return;
+  if(motion.matches){cancelTransition();return;}
+  shutterAnimation?.cancel();
+  shutterAnimation=shutterPanel.animate(
+   [{transform:'translateY(0%)'},{transform:'translateY('+(-105*shutterDirection)+'%)'}],
+   {duration:260,easing:'cubic-bezier(.15,.75,.35,1)',fill:'forwards'}
+  );
+  shutterAnimation.finished.then(()=>{
+   if(epoch===transitionEpoch)cancelTransition();
+  },()=>{});
+ }
+ function runTransition(direction,swap){
+  cancelTransition();
+  if(motion.matches||typeof shutterPanel.animate!=='function'){swap(false);return;}
+  const epoch=transitionEpoch;
+  shutterDirection=direction<0?-1:1;
+  pendingSwap=swap;transitioning=true;shutter.hidden=false;
+  shutterAnimation=shutterPanel.animate(
+   [{transform:'translateY('+(105*shutterDirection)+'%)'},{transform:'translateY(0%)'}],
+   {duration:200,easing:'cubic-bezier(.55,.08,.75,.45)',fill:'forwards'}
+  );
+  shutterAnimation.finished.then(()=>{
+   if(epoch!==transitionEpoch)return;
+   pendingSwap=null;swap(true);
+  },()=>{});
+ }
+ function hashId(){
+  try{return decodeURIComponent(location.hash.slice(1)||'inicio')}catch{return 'inicio'}
+ }
+ function navigate(direction=0,animated=false){
+  if(!animated)cancelTransition();
+  const navigation=++navigationEpoch,epoch=transitionEpoch;
+  const id=hashId(),room=roomFor(id);
   const changed=current!==room;
+  const gateFocused=direction&&(document.activeElement===nextRoom||document.activeElement===prevRoom);
   current=room;
   // Suppress route-triggered scrolling and residual momentum before arming the next gate.
   ignoreUntil=performance.now()+850;
@@ -131,37 +175,42 @@
   const target=document.getElementById(id);
   const lead=sections.find(s=>s.dataset.scene===room);
   requestAnimationFrame(()=>{
+   if(navigation!==navigationEpoch)return;
    if(direction<0)window.scrollTo({top:roomEnd(),behavior:'instant'});
    else if(direction>0)window.scrollTo({top:roomStart(),behavior:'instant'});
    else if(target&&target!==lead&&id!=='main'&&id!=='contacto')target.scrollIntoView({block:'start',behavior:'instant'});
    else if(changed||id==='inicio'||id==='contacto'||target===lead)window.scrollTo({top:roomStart(),behavior:'instant'});
    lastY=window.scrollY;
-   if(direction)requestAnimationFrame(()=>{
-    if(document.activeElement===nextRoom||document.activeElement===prevRoom){
-     const visible=sections.filter(section=>!section.hidden);
-     const heading=visible[direction<0?visible.length-1:0]?.querySelector('h1,h2');
-     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
-    }
-    main.classList.remove('room-leaving');
-    transitioning=false;
-   });
+   if(gateFocused){
+    const visible=sections.filter(section=>!section.hidden);
+    const heading=visible[direction<0?visible.length-1:0]?.querySelector('h1,h2');
+    if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+   }
+   if(animated)requestAnimationFrame(()=>revealShutter(epoch));
   });
   syncHeroVideo();
  }
  function goAdjacent(direction){
   const adjacent=adjacentInfo(direction);
   if(!adjacent||transitioning)return;
-  transitioning=true;
-  main.classList.add('room-leaving');
-  const advance=()=>{
-   transitionTimer=0;
+  runTransition(direction,animated=>{
    // Keep browser back/forward navigation intact without an intermediate anchor jump.
    history.pushState(null,'','#'+adjacent.id);
-   navigate(direction);
-  };
-  if(motion.matches)advance();
-  else transitionTimer=setTimeout(advance,180);
+   navigate(direction,animated);
+  });
  }
+ function routeChanged(){
+  const targetRoom=roomFor(hashId());
+  if(!current||targetRoom===current){navigate();return;}
+  const direction=rooms.findIndex(r=>r.room===targetRoom)-rooms.findIndex(r=>r.room===current);
+  runTransition(direction,animated=>navigate(0,animated));
+ }
+ motion.addEventListener('change',()=>{
+  if(!motion.matches||!transitioning)return;
+  const swap=pendingSwap;
+  cancelTransition();
+  if(swap)swap(false);
+ });
  function canAdvance(){
   if(transitioning||performance.now()<ignoreUntil)return false;
   if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]'))return false;
@@ -220,11 +269,11 @@
   labelVideo();
  }
  document.addEventListener('hant:language',localize);
- window.addEventListener('hashchange',()=>navigate());
+ window.addEventListener('hashchange',routeChanged);
  // Clicking the current room again returns to its start, even when the hash is unchanged.
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[href^="#"]');
-  if(a&&!e.defaultPrevented&&a.hash===location.hash)navigate();
+  if(a&&!e.defaultPrevented&&a.hash===location.hash)routeChanged();
  });
  localize();navigate();
  const screen=document.getElementById('machine-screen');

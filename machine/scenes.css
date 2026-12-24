@@ -9,8 +9,6 @@ main{min-height:calc(100svh - var(--header-size))}
 .header .nav>a{font-size:13px}
 #main>section{scroll-margin-top:calc(var(--header-size) + 12px)}
 #main>section[hidden]{display:none!important}
-body[data-machine-room] #main>section:not([hidden]){animation:enter-room .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes enter-room{from{opacity:0}to{opacity:1}}
 /* Responsive Flow footage; first-frame posters and independent text overlay. */
 .machine-entry{min-height:calc(100svh - var(--header-size));display:grid;align-items:end;justify-items:center;position:relative;overflow:hidden;isolation:isolate;padding:clamp(22px,4vw,64px) var(--room-edge) clamp(58px,9vh,92px);border:0;background:#071b1d}
 .entry-media{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -92,7 +90,6 @@ body[data-machine-room="contact"] #contacto{order:-1;min-height:clamp(320px,46vh
  .scene-portfolio .machine-art:after{background:linear-gradient(0deg,#071b1d 0%,transparent 10%)}
 }
 @media(prefers-reduced-motion:reduce){
- body[data-machine-room] #main>section:not([hidden]){animation:none}
  .project-unit{transition:none}
 }
 @media(min-width:768px){
@@ -105,8 +102,21 @@ body[data-machine-room="contact"] #contacto{order:-1;min-height:clamp(320px,46vh
 /* Real scroll boundary: the next room only appears on deliberate downward scrolling.
    Footer stays at the end of the complete journey. No fixed viewport or scroll lock. */
 body[data-machine-room]:not([data-machine-room="contact"]) .footer{display:none}
-#main{transition:opacity .4s cubic-bezier(.2,.7,.25,1)}
-#main.room-leaving{opacity:0;transition:opacity .18s ease-in}
+/* Directional industrial pass: fixed outside main, below the dock (15) and header (20).
+   Only the panel transform is animated, so no layout or scroll offsets are changed. */
+.machine-shutter{position:fixed;inset:var(--header-size) 0 0;z-index:14;overflow:hidden;pointer-events:none;isolation:isolate}
+.machine-shutter-panel{
+ position:absolute;inset:0;transform:translateY(105%);
+ background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 88px),linear-gradient(155deg,#143337,#0b2225 42%,#071b1d);
+}
+.machine-shutter-panel::before,.machine-shutter-panel::after{
+ content:"";position:absolute;left:0;right:0;height:3px;
+ background:linear-gradient(90deg,#ff762f20,#ff762f 20%,#ffd3a0 50%,#ff762f 80%,#ff762f20);
+ box-shadow:0 0 12px 2px #ff762f70;
+}
+.machine-shutter-panel::before{top:0}
+.machine-shutter-panel::after{bottom:0}
+@media(prefers-reduced-motion:reduce){.machine-shutter{display:none!important}}
 .room-next{
  display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:4px 18px;
  min-height:144px;padding:22px var(--room-edge) 28px;border-top:1px solid #ff762f70;
@@ -119,7 +129,6 @@ body[data-machine-room]:not([data-machine-room="contact"]) .footer{display:none}
 .room-next:focus-visible{outline:2px solid var(--pink);outline-offset:-5px}
 .room-next:hover .room-next-name{color:var(--pink)}
 @media(max-width:767px){.room-next{min-height:180px;padding:22px 18px 88px}}
-@media(prefers-reduced-motion:reduce){#main,#main.room-leaving{transition:none}}
 
 /* Upward boundary lives above the scene; arriving forward scrolls past it.
    Reverse navigation enters the preceding room at its natural end. */
