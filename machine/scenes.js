@@ -227,6 +227,7 @@
   if(transitioning||performance.now()<ignoreUntil)return false;
   if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]'))return false;
   if(document.activeElement?.matches('input,select,textarea,[contenteditable="true"]'))return false;
+  if(document.querySelector('#cotizador .quote-select[data-open="true"]'))return false;
   return true;
  }
  function atRoomEnd(){
@@ -341,6 +342,146 @@
  document.addEventListener('hant:language',syncProjectCopy);
  syncProjectCopy();setAssemblyState('');
  demo.dataset.demoProject='2';
+
+ // Progressive enhancement for the two native quote selects. Keep their IDs,
+ // names, option values and change events intact for quote.js and no-JS fallback.
+ const quoteSelectors=[];
+ function enhanceQuoteSelect(id){
+  const native=document.getElementById(id);
+  const fieldLabel=document.querySelector('label[for="'+id+'"]');
+  if(!native||!fieldLabel||native.multiple||!native.options.length)return;
+  const root=document.createElement('div');
+  root.className='quote-select';root.dataset.open='false';
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='quote-select-trigger';trigger.id=id+'-trigger';
+  fieldLabel.id=fieldLabel.id||id+'-label';
+  const value=document.createElement('span');value.className='quote-select-value';value.id=id+'-value';
+  const arrow=document.createElement('span');arrow.className='quote-select-arrow';arrow.setAttribute('aria-hidden','true');
+  trigger.append(value,arrow);
+  trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  trigger.setAttribute('aria-labelledby',fieldLabel.id+' '+value.id);
+  const panel=document.createElement('div');panel.className='quote-select-panel';
+  panel.setAttribute('aria-hidden','true');panel.setAttribute('inert','');
+  const clip=document.createElement('div');clip.className='quote-select-clip';
+  const list=document.createElement('div');list.className='quote-select-options';list.id=id+'-options';
+  list.setAttribute('role','listbox');list.setAttribute('aria-labelledby',fieldLabel.id);list.tabIndex=-1;
+  trigger.setAttribute('aria-controls',list.id);
+  const choices=Array.from(native.options,(option,index)=>{
+   const choice=document.createElement('div');
+   choice.className='quote-select-option';choice.id=id+'-option-'+index;
+   choice.dataset.index=String(index);choice.setAttribute('role','option');
+   choice.setAttribute('aria-selected','false');
+   const title=document.createElement('span');title.className='quote-option-title';title.textContent=option.textContent.trim();
+   const check=document.createElement('span');check.className='quote-select-check';check.setAttribute('aria-hidden','true');
+   choice.append(title,check);list.append(choice);
+   return choice;
+  });
+  clip.append(list);panel.append(clip);root.append(trigger,panel);
+  let opened=false,active=Math.max(0,native.selectedIndex),search='',searchTimer;
+  const available=index=>!!native.options[index]&&!native.options[index].disabled;
+  function sync(){
+   value.textContent=native.options[native.selectedIndex]?.textContent.trim()||'';
+   choices.forEach((choice,index)=>{
+    const option=native.options[index];
+    choice.firstElementChild.textContent=option.textContent.trim();
+    choice.setAttribute('aria-selected',String(index===native.selectedIndex));
+    choice.setAttribute('aria-disabled',String(option.disabled));
+   });
+  }
+  function activeTo(index,ensureVisible=false){
+   if(!available(index))return;
+   active=index;
+   choices.forEach((choice,i)=>choice.classList.toggle('is-active',i===active));
+   list.setAttribute('aria-activedescendant',choices[active].id);
+   if(ensureVisible){
+    const choice=choices[active],top=choice.offsetTop,bottom=top+choice.offsetHeight;
+    if(top<list.scrollTop)list.scrollTop=top;
+    else if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight;
+   }
+  }
+  function close(restore=false){
+   if(!opened)return;
+   opened=false;root.dataset.open='false';
+   trigger.setAttribute('aria-expanded','false');
+   if(restore||panel.contains(document.activeElement))trigger.focus({preventScroll:true});
+   panel.setAttribute('inert','');panel.setAttribute('aria-hidden','true');
+   clearTimeout(searchTimer);search='';
+   ignoreUntil=Math.max(ignoreUntil,performance.now()+350);
+  }
+  function open(){
+   if(opened||native.disabled||native.closest('fieldset:disabled'))return;
+   quoteSelectors.forEach(control=>{if(control.root!==root)control.close()});
+   opened=true;root.dataset.open='true';trigger.setAttribute('aria-expanded','true');
+   panel.removeAttribute('inert');panel.setAttribute('aria-hidden','false');
+   sync();
+   const selected=available(native.selectedIndex)?native.selectedIndex:choices.findIndex((_,i)=>available(i));
+   activeTo(selected);
+   list.focus({preventScroll:true});
+   requestAnimationFrame(()=>{if(opened)activeTo(active,true)});
+   ignoreUntil=Math.max(ignoreUntil,performance.now()+350);
+  }
+  function choose(index){
+   if(!available(index))return;
+   const changed=native.selectedIndex!==index;
+   native.selectedIndex=index;sync();close(true);
+   if(changed)native.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function move(delta){
+   for(let i=active+delta;i>=0&&i<choices.length;i+=delta){
+    if(available(i)){activeTo(i,true);break}
+   }
+  }
+  function edge(last){
+   const indexes=choices.map((_,i)=>i).filter(available);
+   if(indexes.length)activeTo(last?indexes[indexes.length-1]:indexes[0],true);
+  }
+  trigger.addEventListener('click',()=>opened?close(true):open());
+  trigger.addEventListener('keydown',event=>{
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    event.preventDefault();open();
+   }
+  });
+  list.addEventListener('click',event=>{
+   const option=event.target.closest('[role="option"]');
+   if(option&&list.contains(option))choose(Number(option.dataset.index));
+  });
+  list.addEventListener('keydown',event=>{
+   switch(event.key){
+    case 'ArrowDown':event.preventDefault();move(1);break;
+    case 'ArrowUp':event.preventDefault();move(-1);break;
+    case 'Home':event.preventDefault();edge(false);break;
+    case 'End':event.preventDefault();edge(true);break;
+    case 'Enter':case ' ':event.preventDefault();choose(active);break;
+    case 'Escape':event.preventDefault();event.stopPropagation();close(true);break;
+    case 'Tab':close(true);break;
+    default:{
+     if(event.key.length!==1||event.ctrlKey||event.altKey||event.metaKey)break;
+     search+=event.key.toLocaleLowerCase();clearTimeout(searchTimer);
+     searchTimer=setTimeout(()=>search='',600);
+     const match=choices.findIndex((choice,i)=>available(i)&&choice.firstElementChild.textContent.toLocaleLowerCase().startsWith(search));
+     if(match>=0){event.preventDefault();activeTo(match,true)}
+    }
+   }
+  });
+  native.addEventListener('change',sync);
+  // Commit the enhancement only after the new controls are ready.
+  native.after(root);fieldLabel.htmlFor=trigger.id;native.hidden=true;native.tabIndex=-1;
+  sync();
+  quoteSelectors.push({root,close,sync});
+ }
+ enhanceQuoteSelect('quote-goal');
+ enhanceQuoteSelect('quote-song-language');
+ document.addEventListener('pointerdown',event=>{
+  quoteSelectors.forEach(control=>{if(!control.root.contains(event.target))control.close()});
+ },{passive:true});
+ document.addEventListener('focusin',event=>{
+  quoteSelectors.forEach(control=>{if(!control.root.contains(event.target))control.close()});
+ });
+ document.addEventListener('hant:language',()=>quoteSelectors.forEach(control=>{control.close();control.sync()}));
+ window.addEventListener('hashchange',()=>quoteSelectors.forEach(control=>control.close()));
+ document.getElementById('quote-form')?.addEventListener('change',event=>{
+  if(event.target.name==='quote-mode')quoteSelectors.forEach(control=>control.close());
+ });
 
  // Highlight a real price change, never a simulated status or loading effect.
  const quoteReadout=document.querySelector('#cotizador .quote-amount');

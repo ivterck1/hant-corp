@@ -548,3 +548,67 @@ body[data-machine-room="contact"] #contacto{--pink:#ff762f}
  #cotizador .quote-terms{margin-block:10px 14px}
 }
 @media(max-width:767px){.assembly-state:empty{display:block;min-height:16px}}
+
+/* Custom, in-flow quote selectors. The underlying selects remain available if
+   JavaScript is disabled. No Android/iOS selection sheet in the enhanced UI. */
+#cotizador .quote-select{width:100%;min-width:0;position:relative;color:var(--fg)}
+#cotizador .quote-select-trigger{
+ width:100%;min-height:51px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 30px;
+ align-items:center;gap:12px;text-align:left;
+ border:1px solid #718783;background:linear-gradient(180deg,#162e31,#081b1e);
+ color:var(--fg);font:inherit;padding:12px 13px 12px 15px;cursor:pointer;
+ box-shadow:inset 0 2px 0 #ffffff08,inset 0 -2px 0 #0005;
+ transition:background-color .18s,border-color .18s;
+}
+#cotizador .quote-select-value{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#cotizador .quote-select-arrow{width:27px;height:27px;display:grid;place-items:center;border-left:1px solid #9cb1ac46}
+#cotizador .quote-select-arrow:after{
+ content:"";display:block;width:9px;height:9px;border-right:2px solid #ff762f;border-bottom:2px solid #ff762f;
+ transform:translateY(-2px) rotate(45deg);transition:transform .2s ease;
+}
+#cotizador .quote-select[data-open="true"] .quote-select-trigger{
+ border-color:#ff762f;background:#193639;box-shadow:inset 3px 0 0 #ff762f;
+}
+#cotizador .quote-select[data-open="true"] .quote-select-arrow:after{transform:translateY(3px) rotate(225deg)}
+#cotizador .quote-select-trigger:hover{border-color:#ffba88}
+#cotizador .quote-select-trigger:focus-visible{outline:2px solid #ffbd89;outline-offset:3px}
+#cotizador .quote-select-panel{
+ display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+ transition:grid-template-rows .22s ease,opacity .16s ease,visibility 0s linear .22s;
+ pointer-events:none;
+}
+#cotizador .quote-select[data-open="true"] .quote-select-panel{
+ grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;
+}
+#cotizador .quote-select-clip{min-height:0;overflow:hidden}
+#cotizador .quote-select-options{
+ position:relative;min-width:0;max-height:min(374px,55svh);overflow-y:auto;
+ scrollbar-width:thin;scrollbar-color:#b75c30 #0a2023;overscroll-behavior-y:contain;touch-action:pan-y;
+ border:1px solid #637a77;border-top:0;background:#0a2023;
+ box-shadow:inset 0 3px 8px #0005;outline:none;
+}
+#cotizador .quote-select-option{
+ display:grid;grid-template-columns:minmax(0,1fr) 22px;align-items:center;gap:10px;
+ padding:12px 15px;min-height:48px;color:var(--fg);
+ border-bottom:1px solid #5f746e66;border-left:3px solid transparent;cursor:pointer;
+ font-size:14px;line-height:1.35;transition:background-color .15s,color .15s,border-color .15s;
+}
+#cotizador .quote-select-option:last-child{border-bottom:0}
+#cotizador .quote-select-option[aria-selected="true"]{
+ border-left-color:#ff762f;background:#244144;color:#ffc08f;font-weight:700;
+}
+#cotizador .quote-select-check{justify-self:center;line-height:1;color:#ffae78}
+#cotizador .quote-select-option[aria-selected="true"] .quote-select-check::after{content:"✓";font-size:17px;font-weight:800}
+#cotizador .quote-select-options:focus-visible .quote-select-option.is-active{outline:2px solid #ffb988;outline-offset:-3px;background:#1d3a3c}
+@media(hover:hover){
+ #cotizador .quote-select-option:hover{background:#203f41;border-left-color:#ffb988;color:#fff2dc}
+}
+#cotizador .quote-select-option[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+@media(max-width:767px){
+ #cotizador .quote-select-trigger{min-height:54px;font-size:16px;padding-inline:13px 11px}
+ #cotizador .quote-select-option{min-height:53px;font-size:15px;padding:12px 12px 12px 13px}
+ #cotizador .quote-select-options{max-height:min(390px,55svh)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cotizador .quote-select-trigger,#cotizador .quote-select-arrow:after,#cotizador .quote-select-panel,#cotizador .quote-select-option{transition:none}
+}
