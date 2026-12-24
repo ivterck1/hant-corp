@@ -6,14 +6,48 @@
   if(!id||id==='main')return 'entry';
   return document.getElementById(id)?.closest('[data-scene]')?.dataset.scene||'entry';
  };
- let current='';
- function navigate(){
+ const main=document.querySelector('#main');
+ const rooms=[
+  {room:'entry',id:'inicio',es:'Inicio',en:'Home',fr:'Accueil'},
+  {room:'portfolio',id:'proyectos',es:'Proyectos',en:'Projects',fr:'Projets'},
+  {room:'configure',id:'cotizador',es:'Configura tu web',en:'Build your website',fr:'Configurez votre site'},
+  {room:'sound',id:'sound',es:'HANT SOUND',en:'HANT SOUND',fr:'HANT SOUND'},
+  {room:'contact',id:'contacto',es:'Contacto',en:'Contact',fr:'Contact'}
+ ];
+ const nextRoom=document.createElement('a');
+ nextRoom.className='room-next';
+ nextRoom.href='#proyectos';
+ nextRoom.innerHTML='<span class="room-next-label"></span><strong class="room-next-name"></strong><span class="room-next-arrow" aria-hidden="true">↓</span>';
+ main.append(nextRoom);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let current='',transitionTimer=0,transitioning=false,ignoreUntil=0,lastY=window.scrollY,scrollFrame=0;
+ function nextInfo(){
+  const i=rooms.findIndex(r=>r.room===current);
+  return rooms[i+1]||null;
+ }
+ function updateNext(){
+  const next=nextInfo(),lang=document.documentElement.lang;
+  nextRoom.hidden=!next;
+  if(!next)return;
+  nextRoom.href='#'+next.id;
+  nextRoom.querySelector('.room-next-label').textContent=({es:'Siguiente',en:'Next',fr:'Suivant'})[lang]||'Siguiente';
+  nextRoom.querySelector('.room-next-name').textContent=next[lang]||next.es;
+ }
+ function cancelTransition(){
+  clearTimeout(transitionTimer);transitionTimer=0;
+  transitioning=false;main.classList.remove('room-leaving');
+ }
+ function navigate(auto=false){
+  if(!auto)cancelTransition();
   let id='inicio';try{id=decodeURIComponent(location.hash.slice(1)||'inicio')}catch{}
   const room=roomFor(id);
   const changed=current!==room;
   current=room;
+  // Suppress route-triggered scrolling and residual momentum before arming the next gate.
+  ignoreUntil=performance.now()+850;
   sections.forEach(section=>section.hidden=section.dataset.scene!==room);
   document.body.dataset.machineRoom=room;
+  updateNext();
   document.querySelectorAll('#nav a[href^="#"]').forEach(a=>{
    if(roomFor(a.hash.slice(1))===room)a.setAttribute('aria-current','location');
    else a.removeAttribute('aria-current');
@@ -21,25 +55,86 @@
   const target=document.getElementById(id);
   const lead=sections.find(s=>s.dataset.scene===room);
   requestAnimationFrame(()=>{
-   if(target&&target!==lead&&id!=='main')target.scrollIntoView({block:'start',behavior:'instant'});
-   else if(changed||id==='inicio')window.scrollTo({top:0,behavior:'instant'});
+   if(target&&target!==lead&&id!=='main'&&id!=='contacto')target.scrollIntoView({block:'start',behavior:'instant'});
+   else if(changed||id==='inicio'||auto||id==='contacto')window.scrollTo({top:0,behavior:'instant'});
+   lastY=window.scrollY;
+   if(auto)requestAnimationFrame(()=>{
+    if(document.activeElement===nextRoom){
+     const heading=sections.find(section=>!section.hidden)?.querySelector('h1,h2');
+     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+    }
+    main.classList.remove('room-leaving');
+    transitioning=false;
+   });
   });
   // Future Flow video is only loaded after a source is explicitly supplied.
   const video=document.getElementById('entry-video');
   if(video?.getAttribute('src')) {
-   if(room==='entry'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(room==='entry'&&!motion.matches){
     video.hidden=false;video.play().catch(()=>video.hidden=true);
    }else{video.pause();video.hidden=true;}
   }
  }
+ function goNext(){
+  const next=nextInfo();
+  if(!next||transitioning)return;
+  transitioning=true;
+  main.classList.add('room-leaving');
+  const advance=()=>{
+   transitionTimer=0;
+   // Keep browser back/forward navigation intact without an intermediate anchor jump.
+   history.pushState(null,'','#'+next.id);
+   navigate(true);
+  };
+  if(motion.matches)advance();
+  else transitionTimer=setTimeout(advance,180);
+ }
+ function atRoomEnd(){
+  if(transitioning||performance.now()<ignoreUntil||nextRoom.hidden)return false;
+  if(document.body.classList.contains('menu-open')||document.querySelector('dialog[open]'))return false;
+  if(document.activeElement?.matches('input,select,textarea,[contenteditable="true"]'))return false;
+  const rect=nextRoom.getBoundingClientRect();
+  const height=document.documentElement.clientHeight;
+  return window.scrollY>10&&rect.top<=height-Math.min(100,rect.height*.6)&&rect.bottom>0;
+ }
+ function testEndOfRoom(){
+  scrollFrame=0;
+  const y=window.scrollY,down=y>lastY+.5;
+  lastY=y;
+  if(down&&atRoomEnd())goNext();
+ }
+ // Native scrolling reaches a real end-of-room link. Listeners never block scrolling.
+ window.addEventListener('scroll',()=>{
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(testEndOfRoom);
+ },{passive:true});
+ // A second intentional gesture at the bottom also works, even if the viewport
+ // has already reached its scroll limit (trackpads and touch screens).
+ window.addEventListener('wheel',e=>{
+  if(e.deltaY>0&&!e.ctrlKey&&atRoomEnd())goNext();
+ },{passive:true});
+ let lastTouchY=null;
+ window.addEventListener('touchstart',e=>{lastTouchY=e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
+ window.addEventListener('touchmove',e=>{
+  if(e.touches.length!==1||lastTouchY===null)return;
+  const y=e.touches[0].clientY,down=y<lastTouchY-5;
+  lastTouchY=y;
+  if(down&&atRoomEnd())goNext();
+ },{passive:true});
+ window.addEventListener('touchend',()=>{lastTouchY=null;},{passive:true});
+ window.addEventListener('touchcancel',()=>{lastTouchY=null;},{passive:true});
+ nextRoom.addEventListener('click',e=>{
+  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();goNext();
+ });
  function localize(){
   const l=document.documentElement.lang;
   document.querySelectorAll('[data-machine-es]').forEach(node=>{
    node.textContent=node.getAttribute('data-machine-'+l)||node.getAttribute('data-machine-es');
   });
+  updateNext();
  }
  document.addEventListener('hant:language',localize);
- window.addEventListener('hashchange',navigate);
+ window.addEventListener('hashchange',()=>navigate());
  // Clicking the current room again returns to its start, even when the hash is unchanged.
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[href^="#"]');
