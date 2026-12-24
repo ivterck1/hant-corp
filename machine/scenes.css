@@ -537,3 +537,14 @@ body[data-machine-room="contact"] #contacto{
  .assembly-stage .machine-screen.is-assembling #machine-screen-image{animation:none;clip-path:none}
  .assembly-stage .machine-screen.is-assembling .machine-scan{display:none;animation:none}
 }
+
+/* Preserve the studio's safety-orange conversion accent in the final room. */
+body[data-machine-room="contact"] #contacto{--pink:#ff762f}
+#contacto .button.primary{background:#ff762f;border-color:#ff762f;color:#071b1d}
+#contacto .button.primary:hover,#contacto .button.primary:focus-visible{background:#ffd5a9;border-color:#ffd5a9;color:#071b1d}
+@media(min-width:768px){
+ #cotizador .quote-summary h3{margin-bottom:12px}
+ #cotizador .quote-breakdown>div{padding-block:9px}
+ #cotizador .quote-terms{margin-block:10px 14px}
+}
+@media(max-width:767px){.assembly-state:empty{display:block;min-height:16px}}
