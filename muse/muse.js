@@ -343,3 +343,18 @@
  }
  reduced.addEventListener?.('change',restoreTitles);
 })();
+
+/* V7: start the contact collage's single arrival only when the artwork itself
+   is visible (important on mobile, where it sits below the copy). */
+(()=>{
+ const art=document.querySelector('#contacto .muse-contact-artwork');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!art||reduced.matches||!('IntersectionObserver' in window))return;
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  observer.disconnect();
+  art.classList.add('muse-contact-arrived');
+ },{threshold:.18});
+ observer.observe(art);
+ reduced.addEventListener?.('change',()=>{if(reduced.matches){observer.disconnect();art.classList.remove('muse-contact-arrived')}});
+})();

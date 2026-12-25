@@ -29,3 +29,10 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 
 ## V6.1
 - Fix: completely clipping an observed heading prevented IntersectionObserver from reporting a visible intersection. Keep every heading normally visible until its real entry, unobserve it, and then animate the mask. Titles cannot remain hidden because a reveal did not trigger.
+
+## V7 — Closing chapters
+- Editorial footer with a localized, clearly separated navigation to PULSO 99, POP and MACHINE. Each link preserves the active language and has a distinct theme accent; the fixed dock is unchanged.
+- Contact collage enters once when the artwork itself is in view. The original image remains intact; no simulated independent limb or ribbon movement.
+- Native accessible FAQ disclosures gain a short animated indicator and smooth opening/closing on browsers with native details-content interpolation; older browsers retain native disclosure and opening feedback.
+- Process counters restored to their intended grid cells. The inherited fuchsia gradient is removed and replaced by a short vermilion rule with sequential copy reveals.
+- No changes to the hero, demos, prices, quote logic, audio player, shared CSS/JS or other variants. Reduced-motion and no-script fallbacks remain visible.
