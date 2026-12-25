@@ -49,3 +49,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 
 ## V8.2 — Consistent pause icons
 - The vinyl hint and primary music transport now use compact, centered border-box pause glyphs, matching the mini player proportions at their respective sizes. All controls retain their dimensions and playback behavior.
+
+## V9 — Portfolio exhibition
+- On wide desktop, Mireka Café is the exhibition lead and the two other live demos form a compact companion column. Original concepts retain a separate three-work gallery. Mobile stays single-column with legible full-width thumbnails.
+- Each real link opens its existing demo immediately. Native focus, warm caption/arrow feedback and one-time artwork/caption entrance replace the inherited POP hover panel and whole-group animation. No added previews, new assets or links; reduced-motion and no-script fallbacks remain visible.

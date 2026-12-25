@@ -366,3 +366,25 @@
  observer.observe(art);
  reduced.addEventListener?.('change',()=>{if(reduced.matches){observer.disconnect();art.classList.remove('muse-contact-arrived')}});
 })();
+
+/* V9: reveal one real portfolio link at a time, without hiding links before
+   observation or shifting the layout. Keep navigation native. */
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.matches||!('IntersectionObserver' in window))return;
+ const cards=[...document.querySelectorAll('#proyectos .work-option')];
+ if(!cards.length)return;
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   observer.unobserve(entry.target);
+   entry.target.classList.add('muse-work-entered');
+  }
+ },{threshold:.14,rootMargin:'-50px 0px 0px 0px'});
+ cards.forEach(card=>observer.observe(card));
+ reduced.addEventListener?.('change',()=>{
+  if(!reduced.matches)return;
+  observer.disconnect();
+  cards.forEach(card=>card.classList.remove('muse-work-entered'));
+ });
+})();
