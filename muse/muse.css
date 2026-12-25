@@ -166,7 +166,6 @@ html[lang=fr] .muse-headline{font-size:clamp(51px,6.9vw,107px)}
 .muse-art:not(.motion-active) .muse-portrait img,.muse-art.motion-off .muse-portrait img{animation:none}
 .muse-art.motion-off .muse-portrait{transform:none;will-change:auto}
 .muse-art.has-rotation .muse-portrait img{animation:none}
-.muse-orbit{width:86%;height:2px;position:absolute;bottom:4.5%;left:5%;background:var(--accent);z-index:-1;transform:rotate(-7deg);opacity:.55}
 @keyframes muse-breathe{0%,100%{transform:rotate(-.65deg) scale(1)}50%{transform:rotate(.65deg) scale(1.012)}}
 .section{padding-block:clamp(42px,5.2vw,75px);border-bottom:1px solid #17151066}
 .section-head{display:block;position:relative;margin-bottom:clamp(19px,3.2vw,38px)}
@@ -293,7 +292,6 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
 }
 .muse-portrait>.muse-animated-portrait[hidden]{display:none!important}
 .muse-art.has-rotation .muse-portrait>img:first-child{opacity:0}
-.muse-art.has-rotation .muse-orbit{opacity:.35}
 .muse-art.has-rotation .muse-portrait{will-change:transform}
 @media(max-width:767px){
  .muse-portrait{width:100%;max-width:100%;aspect-ratio:5/4}

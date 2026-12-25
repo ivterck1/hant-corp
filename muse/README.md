@@ -65,3 +65,6 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 
 ## V12 — Clear hero
 - Remove the visible motion control from the hero completely, on all viewport sizes and locales. The existing animation preference becomes a discreet, accessible footer text control. The portrait, reversible fragments, reduced-motion support and all other features are unchanged.
+
+## V13 — Clean metamorphosis
+- Remove the decorative diagonal line from the hero in all languages. The motion and layout remain untouched.
