@@ -62,3 +62,6 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 - On downward scroll, the original transparent hero portrait separates into individually rotating, irregular textured pieces; upward scroll reconstructs it. Real 3D geometry is not simulated or claimed. The existing hero layout and resting motion stay unchanged.
 - GSAP and ScrollTrigger 3.15.1 are vendored locally (original headers and standard-license reference retained). They load only when the artwork approaches the viewport and motion is enabled. The animation releases naturally with no pinning or scroll hijacking, uses fewer pieces and capped pixel ratio on mobile, and falls back to the original artwork if unsupported. The Motion button, reduced motion, data saver and menu state also control the effect.
 - No changes to other variants, prices, music, portfolio, responsive dock, or site/browser header color. All three languages receive cache version 11.
+
+## V12 — Clear hero
+- Remove the visible motion control from the hero completely, on all viewport sizes and locales. The existing animation preference becomes a discreet, accessible footer text control. The portrait, reversible fragments, reduced-motion support and all other features are unchanged.

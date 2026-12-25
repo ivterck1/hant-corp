@@ -23,15 +23,15 @@
  const artRect=art?.getBoundingClientRect();
  let enabled=!motion.matches, visible=Boolean(artRect&&artRect.bottom>0&&artRect.top<innerHeight), frame=0, nextX=0,nextY=0;
  const copy={
-  es:{motion:'Movimiento',on:'Pausar movimiento',off:'Activar movimiento',alt:'Escultura de mármol con flores y cintas naranjas'},
-  en:{motion:'Motion',on:'Pause motion',off:'Enable motion',alt:'Marble sculpture with orange flowers and ribbons'},
-  fr:{motion:'Mouvement',on:'Mettre le mouvement en pause',off:'Activer le mouvement',alt:'Sculpture de marbre avec fleurs et rubans orange'}
+  es:{motion:'Animación del inicio',on:'Pausar animación del inicio',off:'Activar animación del inicio',active:'Activa',inactive:'Inactiva',alt:'Escultura de mármol con flores y cintas naranjas'},
+  en:{motion:'Hero animation',on:'Pause hero animation',off:'Enable hero animation',active:'On',inactive:'Off',alt:'Marble sculpture with orange flowers and ribbons'},
+  fr:{motion:'Animation d’accueil',on:'Mettre l’animation d’accueil en pause',off:'Activer l’animation d’accueil',active:'Active',inactive:'Inactive',alt:'Sculpture de marbre avec fleurs et rubans orange'}
  };
  function translate(){
   const l=document.documentElement.lang,c=copy[l]||copy.es;
   document.querySelectorAll('[data-muse-es]').forEach(el=>{el.textContent=el.getAttribute('data-muse-'+l)||el.getAttribute('data-muse-es')});
   if(portrait)portrait.alt=c.alt;
-  if(toggle){toggle.setAttribute('aria-label',enabled?c.on:c.off);toggle.title=enabled?c.on:c.off;toggle.setAttribute('aria-pressed',String(enabled));toggle.lastElementChild.textContent=enabled?'Ⅱ':'▶'}
+  if(toggle){toggle.setAttribute('aria-label',c.motion);toggle.title=enabled?c.on:c.off;toggle.setAttribute('aria-pressed',String(enabled));toggle.lastElementChild.textContent=' · '+(enabled?c.active:c.inactive)}
  }
  function sync(){
   const active=canAnimate();

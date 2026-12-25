@@ -167,8 +167,6 @@ html[lang=fr] .muse-headline{font-size:clamp(51px,6.9vw,107px)}
 .muse-art.motion-off .muse-portrait{transform:none;will-change:auto}
 .muse-art.has-rotation .muse-portrait img{animation:none}
 .muse-orbit{width:86%;height:2px;position:absolute;bottom:4.5%;left:5%;background:var(--accent);z-index:-1;transform:rotate(-7deg);opacity:.55}
-.muse-motion{position:absolute;bottom:15px;right:15px;z-index:3;border:1px solid var(--ink);background:var(--paper);color:var(--ink);min-height:44px;padding:8px 12px;border-radius:100px;display:flex;gap:8px;align-items:center;font:700 11px/1 Space,Arial,sans-serif;cursor:pointer}
-.muse-motion span:last-child{font-size:15px}
 @keyframes muse-breathe{0%,100%{transform:rotate(-.65deg) scale(1)}50%{transform:rotate(.65deg) scale(1.012)}}
 .section{padding-block:clamp(42px,5.2vw,75px);border-bottom:1px solid #17151066}
 .section-head{display:block;position:relative;margin-bottom:clamp(19px,3.2vw,38px)}
@@ -264,7 +262,6 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  .muse-art{width:100%;height:auto;padding:1px 0 0;margin:0;aspect-ratio:1.12;overflow:hidden}
  .muse-portrait{width:100%;margin:0}
  .muse-portrait img{width:100%}
- .muse-motion{bottom:8px;right:10px;min-height:40px}
  .section{padding:38px var(--pad)}
  .section-head{margin-bottom:20px}
  .section-head h2,.contact h2{font-size:clamp(42px,11.4vw,72px)}
@@ -1000,21 +997,6 @@ main .section [data-fx="title"].fx-seen{
    Movement introduces the high-resolution still, then the existing turn study. */
 .header,.header #nav.open,body.menu-open .header{background:var(--paper)}
 #muse-motion[hidden]{display:none!important}
-.muse-motion{
- min-height:44px;border-color:#17151070;gap:8px;padding-inline:13px;
-}
-.muse-motion>span:last-child{
- display:grid;place-items:center;flex:none;width:15px;height:15px;font-size:0;
-}
-.muse-motion[aria-pressed=true]>span:last-child::before{
- content:"";box-sizing:border-box;width:10px;height:12px;
- border-inline:2.5px solid currentColor;
-}
-.muse-motion[aria-pressed=false]>span:last-child::before{
- content:"";display:block;width:0;height:0;border-block:6px solid transparent;
- border-left:9px solid currentColor;transform:translateX(1px);
-}
-.muse-motion:is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){
  .muse-hero.muse-intro .muse-headline>span:first-child{
   animation:muse-hero-word-in .65s cubic-bezier(.16,1,.3,1) both;
@@ -1145,3 +1127,19 @@ main .section [data-fx="title"].fx-seen{
  .muse-shard-canvas{display:none!important}
  .muse-art.muse-shattering .muse-portrait{opacity:1}
 }
+
+
+/* V12: a quiet, accessible animation preference in the footer only. */
+.muse-footer-utilities .muse-footer-motion{
+ appearance:none;display:inline-flex;align-items:center;flex-wrap:wrap;
+ min-height:44px;max-width:100%;background:transparent;border:0;
+ padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;
+ text-underline-offset:4px;
+}
+.muse-footer-utilities .muse-footer-motion:is(:hover,:focus-visible){
+ color:var(--accent);text-decoration:underline;
+}
+.muse-footer-motion .muse-motion-state{
+ color:var(--muted);font-size:.88em;margin-inline-start:.32em;
+}
+.muse-footer-motion[aria-pressed=true] .muse-motion-state{color:var(--accent)}

@@ -156,7 +156,7 @@
    if(!context)throw new Error('Canvas unavailable');
    shards=makeParts();
    if(!shards.length)throw new Error('No artwork fragments');
-   art.insertBefore(stage,toggle);
+   art.appendChild(stage);
    fit();
    const {gsap,ScrollTrigger}=window;
    gsap.registerPlugin(ScrollTrigger);
