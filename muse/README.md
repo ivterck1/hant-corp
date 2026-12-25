@@ -53,3 +53,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V9 — Portfolio exhibition
 - On wide desktop, Mireka Café is the exhibition lead and the two other live demos form a compact companion column. Original concepts retain a separate three-work gallery. Mobile stays single-column with legible full-width thumbnails.
 - Each real link opens its existing demo immediately. Native focus, warm caption/arrow feedback and one-time artwork/caption entrance replace the inherited POP hover panel and whole-group animation. No added previews, new assets or links; reduced-motion and no-script fallbacks remain visible.
+
+## V10 — First impression and editorial navigation
+- The hero introduces the full-resolution original sculpture before showing the existing inline turning study. Short, nonblocking typography and artwork entrances respect reduced motion. The study stops when the mobile menu covers it; the existing pause/play control and pointer tilt remain. The 352px study is unchanged and still softer than the original artwork.
+- Desktop navigation uses a more legible, consistent editorial active state. Mobile uses a compact, sculpture-accented index with the same DOM and visual order, active-section emphasis and stable full-height viewport-lock logic. The ivory #f7ecdc site header and browser theme-color remain identical in all languages. No changes to shared code, portfolio, prices, quote logic, audio or fixed dock.

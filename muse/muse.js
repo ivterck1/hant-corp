@@ -6,17 +6,22 @@
  const toggle=document.getElementById('muse-motion');
  const portrait=art?.querySelector('img');
  const animated=art?.querySelector('#muse-hero-animated');
+ const hero=art?.closest('.muse-hero');
+ const heroRect=hero?.getBoundingClientRect();
+ const intro=Boolean(heroRect&&heroRect.top<innerHeight&&heroRect.bottom>0&&!motion.matches&&!document.hidden);
+ let introReady=!intro;
  let animationFailed=false;
  const connection=navigator.connection;
- const canAnimate=()=>enabled&&visible&&!document.hidden&&!motion.matches&&!connection?.saveData;
+ const canAnimate=()=>enabled&&visible&&!document.hidden&&!motion.matches&&!connection?.saveData&&!document.body.classList.contains('menu-open');
  function showAnimation(){
-  const show=canAnimate()&&!animationFailed&&animated?.complete&&animated.naturalWidth>0;
+  const show=introReady&&canAnimate()&&!animationFailed&&animated?.complete&&animated.naturalWidth>0;
   if(animated)animated.hidden=!show;
   art?.classList.toggle('has-rotation',Boolean(show));
  }
  animated?.addEventListener('load',showAnimation);
  animated?.addEventListener('error',()=>{animationFailed=true;if(animated) animated.hidden=true;art?.classList.remove('has-rotation')});
- let enabled=!motion.matches, visible=true, frame=0, nextX=0,nextY=0;
+ const artRect=art?.getBoundingClientRect();
+ let enabled=!motion.matches, visible=Boolean(artRect&&artRect.bottom>0&&artRect.top<innerHeight), frame=0, nextX=0,nextY=0;
  const copy={
   es:{motion:'Movimiento',on:'Pausar movimiento',off:'Activar movimiento',alt:'Escultura de mármol con flores y cintas naranjas'},
   en:{motion:'Motion',on:'Pause motion',off:'Enable motion',alt:'Marble sculpture with orange flowers and ribbons'},
@@ -55,9 +60,18 @@
  toggle?.addEventListener('click',()=>{enabled=!enabled;sync()});
  document.addEventListener('hant:language',translate);
  document.addEventListener('visibilitychange',sync);
+ document.addEventListener('hant:mobile-menu',sync);
  motion.addEventListener('change',()=>{enabled=!motion.matches;sync()});
  connection?.addEventListener?.('change',sync);
  if(art&&'IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.05}).observe(art);
+ // Let the sharp original sculpture establish the first impression before
+ // swapping to the existing lower-resolution turning study in the hero.
+ if(intro){
+  hero.classList.add('muse-intro');
+  setTimeout(()=>{introReady=true;hero.classList.remove('muse-intro');sync()},1050);
+ }
+ // Legacy browsers without the observer must still be able to play the study.
+ if(!('IntersectionObserver' in window))visible=true;
  sync();
  // The sculpture's actual vinyl is the main playback surface.
  const disc=document.getElementById('muse-disc-play');
