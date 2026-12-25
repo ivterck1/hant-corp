@@ -1127,3 +1127,21 @@ main .section [data-fx="title"].fx-seen{
 @media(prefers-reduced-motion:reduce){
  .header #nav>a::after{transition:none}
 }
+
+/* V11: a reversible, scroll-driven disassembly of the original artwork.
+   The canvas is absolutely positioned; it cannot alter page/dock geometry. */
+.muse-shard-canvas{
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+ z-index:1;pointer-events:none;opacity:0;
+}
+.muse-art.muse-shattering .muse-shard-canvas{opacity:1}
+.muse-art.muse-shattering .muse-portrait{
+ opacity:var(--muse-still-opacity,0);transform:none!important;transition:none;will-change:auto;
+}
+.muse-hero .muse-art.muse-shattering .muse-portrait>img:first-child{
+ animation:none!important;transform:none!important;opacity:1;
+}
+@media(prefers-reduced-motion:reduce){
+ .muse-shard-canvas{display:none!important}
+ .muse-art.muse-shattering .muse-portrait{opacity:1}
+}

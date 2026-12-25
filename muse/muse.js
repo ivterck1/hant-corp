@@ -10,9 +10,9 @@
  const heroRect=hero?.getBoundingClientRect();
  const intro=Boolean(heroRect&&heroRect.top<innerHeight&&heroRect.bottom>0&&!motion.matches&&!document.hidden);
  let introReady=!intro;
- let animationFailed=false;
+ let animationFailed=false, shattering=false;
  const connection=navigator.connection;
- const canAnimate=()=>enabled&&visible&&!document.hidden&&!motion.matches&&!connection?.saveData&&!document.body.classList.contains('menu-open');
+ const canAnimate=()=>enabled&&!shattering&&visible&&!document.hidden&&!motion.matches&&!connection?.saveData&&!document.body.classList.contains('menu-open');
  function showAnimation(){
   const show=introReady&&canAnimate()&&!animationFailed&&animated?.complete&&animated.naturalWidth>0;
   if(animated)animated.hidden=!show;
@@ -46,7 +46,7 @@
   translate();
  }
  function tilt(x,y){
-  if(!enabled||motion.matches||!fine.matches)return;
+  if(!enabled||shattering||motion.matches||!fine.matches)return;
   nextX=x;nextY=y;
   if(!frame)frame=requestAnimationFrame(()=>{
    frame=0;art?.style.setProperty('--ry',nextX+'deg');art?.style.setProperty('--rx',nextY+'deg');
@@ -58,6 +58,11 @@
  },{passive:true});
  art?.addEventListener('pointerleave',()=>tilt(0,0),{passive:true});
  toggle?.addEventListener('click',()=>{enabled=!enabled;sync()});
+ document.addEventListener('hant:muse-shatter',event=>{
+  const next=Boolean(event.detail?.active);
+  if(shattering===next)return;
+  shattering=next;sync();
+ });
  document.addEventListener('hant:language',translate);
  document.addEventListener('visibilitychange',sync);
  document.addEventListener('hant:mobile-menu',sync);
