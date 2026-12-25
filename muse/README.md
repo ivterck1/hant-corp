@@ -42,3 +42,7 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 - HANT QUOTE: clear vermilion selection states, accessible persistent focus, stable native controls, and a short price-readout response triggered only when the actual estimate or extra-cost status changes. All pricing and WhatsApp logic remain unchanged.
 - HANT WEB: Essential stays the lead offer, Signature uses a light editorial plaque, Experience a vermilion commission panel; remove duplicated arrow ornament and inherited pink scan lines. No additional commercial claims or price changes.
 - Styles localized to these three sections; no changes to V7 closing chapters, demo links, shared assets or other versions.
+
+## V8.1 — Mobile dock position
+- Replace the fixed smallest-viewport top offset with a native fixed bottom inset for the shared mobile dock, retaining its independent horizontal grid slots, safe-area clearance and existing keyboard/menu/modal behavior. This removes the toolbar-height gap when the browser bars retract.
+- Compact the mini player's pause glyph with an explicit border-box width and two 3px bars. No change to audio playback, visibility logic or shared code. Android physical-device validation remains required.

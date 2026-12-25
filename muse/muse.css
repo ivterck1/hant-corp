@@ -857,3 +857,30 @@ main .section [data-fx="title"].fx-seen{
  #web .custom-offers article{padding:19px 18px}
  #web .custom-offers article h3{font-size:clamp(30px,8.6vw,39px)}
 }
+
+/* V8.1 · Follow the real bottom edge on handhelds. The old 100svh top
+   anchor left a toolbar-sized gap when the browser chrome retracted.
+   Keep the two fixed grid slots; do not introduce scroll/resize positioning. */
+@media(max-width:767px){
+ .pop-bottom-dock{
+  --dock-inset:max(12px,env(safe-area-inset-bottom,0px));
+  top:auto;
+  bottom:12px;
+  bottom:var(--dock-inset);
+  inset-inline:0;
+  width:auto;
+  max-width:100%;
+  margin:0;
+ }
+ /* The dock is no longer frozen above the expanded viewport. Retain normal
+    footer clearance and the safe area, without the old toolbar-height gap. */
+ .footer.muse-footer{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+}
+/* Explicit border-box dimensions keep the two pause bars close together,
+   regardless of the inherited pseudo-element box-sizing. */
+.pop-bottom-dock .mini-play.playing::before{
+ box-sizing:border-box;
+ width:12px;height:15px;
+ border:0;border-inline:3px solid currentColor;
+ margin:0;
+}
