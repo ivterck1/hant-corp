@@ -46,3 +46,6 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 ## V8.1 — Mobile dock position
 - Replace the fixed smallest-viewport top offset with a native fixed bottom inset for the shared mobile dock, retaining its independent horizontal grid slots, safe-area clearance and existing keyboard/menu/modal behavior. This removes the toolbar-height gap when the browser bars retract.
 - Compact the mini player's pause glyph with an explicit border-box width and two 3px bars. No change to audio playback, visibility logic or shared code. Android physical-device validation remains required.
+
+## V8.2 — Consistent pause icons
+- The vinyl hint and primary music transport now use compact, centered border-box pause glyphs, matching the mini player proportions at their respective sizes. All controls retain their dimensions and playback behavior.

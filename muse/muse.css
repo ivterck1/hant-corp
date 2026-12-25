@@ -338,7 +338,7 @@ main .section::before{background:var(--accent);height:2px;width:clamp(48px,7vw,1
  border-bottom:5px solid transparent;border-left:8px solid currentColor;transform:translateX(1px);
 }
 .muse-disc-play.is-playing .muse-disc-glyph:before{
- width:9px;height:10px;border:0;border-inline:3px solid currentColor;transform:none;
+ box-sizing:border-box;width:9px;height:10px;border:0;border-inline:2px solid currentColor;transform:none;
 }
 .muse-now-playing{display:grid;grid-template-columns:clamp(68px,7.5vw,105px) minmax(0,1fr);gap:clamp(10px,1.8vw,20px);align-items:center;margin-bottom:15px}
 .muse-track-copy{min-width:0}
@@ -883,4 +883,10 @@ main .section [data-fx="title"].fx-seen{
  width:12px;height:15px;
  border:0;border-inline:3px solid currentColor;
  margin:0;
+}
+
+/* V8.2 · Match the main transport pause glyph to the compact mini player. */
+#sound .pop-play.is-playing .pop-player-icon::before{
+ box-sizing:border-box;inset:1.5px 3px auto;
+ width:12px;height:15px;border:0;border-inline:3px solid currentColor;
 }
