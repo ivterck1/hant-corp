@@ -36,3 +36,9 @@ Concept: neo-classical pop editorial, ivory/ink/vermilion, original generated ma
 - Native accessible FAQ disclosures gain a short animated indicator and smooth opening/closing on browsers with native details-content interpolation; older browsers retain native disclosure and opening feedback.
 - Process counters restored to their intended grid cells. The inherited fuchsia gradient is removed and replaced by a short vermilion rule with sequential copy reveals.
 - No changes to the hero, demos, prices, quote logic, audio player, shared CSS/JS or other variants. Reduced-motion and no-script fallbacks remain visible.
+
+## V8 — Studio services
+- HANT SOUND: distinguish real selected/playing states from hover; correct the selected-track duration and video preview contrast, warm playback accents and immediate tactile feedback. Original sculpture, audio, catalogue, volume, transport and dock remain intact.
+- HANT QUOTE: clear vermilion selection states, accessible persistent focus, stable native controls, and a short price-readout response triggered only when the actual estimate or extra-cost status changes. All pricing and WhatsApp logic remain unchanged.
+- HANT WEB: Essential stays the lead offer, Signature uses a light editorial plaque, Experience a vermilion commission panel; remove duplicated arrow ornament and inherited pink scan lines. No additional commercial claims or price changes.
+- Styles localized to these three sections; no changes to V7 closing chapters, demo links, shared assets or other versions.

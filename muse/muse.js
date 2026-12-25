@@ -278,12 +278,26 @@
   const quickExtra=strip.querySelector('.quote-quick-extra');
   const jump=strip.querySelector('button');
   quoteForm.querySelector('.quote-mode-field').after(strip);
+  let previousAmount=null,priceEffect=null,quickEffect=null;
   function syncQuickQuote(){
    const lang=document.documentElement.lang;
    const labels={es:'Desde',en:'From',fr:'À partir de'};
    const extras={es:'+ extras por cotizar',en:'+ extras to be quoted',fr:'+ options sur devis'};
    quickLabel.textContent=amountCurrency.hidden?amountLabel.textContent:(labels[lang]||labels.es);
-   quickPrice.textContent=amountTotal.textContent+(amountCurrency.hidden?'':' '+amountCurrency.textContent);
+   const amount=amountTotal.textContent+(amountCurrency.hidden?'':' '+amountCurrency.textContent);
+   const signature=amount+'|'+(amountExtra.hidden?'':amountExtra.textContent);
+   if(quickPrice.textContent!==amount)quickPrice.textContent=amount;
+   if(previousAmount!==null&&signature!==previousAmount&&!motion.matches){
+    const amountBox=summary.querySelector('.quote-amount');
+    priceEffect?.cancel();
+    quickEffect?.cancel();
+    // Animate only the changed reading and its rule, not the controls or layout.
+    priceEffect=amountBox?.animate?.([{borderBottomColor:'#ff9c68'},{borderBottomColor:'#f7ecdc42'}],
+      {duration:480,easing:'ease-out'});
+    quickEffect=quickPrice.animate?.([{opacity:.58,transform:'translateY(2px)'},{opacity:1,transform:'none'}],
+      {duration:200,easing:'ease-out'});
+   }
+   previousAmount=signature;
    quickExtra.hidden=amountExtra.hidden||amountCurrency.hidden;
    quickExtra.textContent=extras[lang]||extras.es;
    jump.textContent=jump.getAttribute('data-muse-'+lang)||jump.getAttribute('data-muse-es');
@@ -299,13 +313,7 @@
    window.scrollTo({top:Math.max(0,target),behavior:motion.matches?'instant':'smooth'});
   });
  }
- // Brief user-triggered highlights reinforce real switches, without moving controls.
- quoteForm?.addEventListener('change',event=>{
-  if(motion.matches||!event.target.matches('input[type="radio"],input[type="checkbox"]'))return;
-  const control=event.target.closest('label');
-  if(!control?.animate)return;
-  control.animate([{outlineColor:'#ffd4a1b3',outlineOffset:'-2px'},{outlineColor:'#ff762f00',outlineOffset:'-2px'}],{duration:270,easing:'ease-out'});
- });
+ // Selection feedback is CSS-only; keyboard focus is not animated away.
 
 })();
 
