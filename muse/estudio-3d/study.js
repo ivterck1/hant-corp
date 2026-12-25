@@ -40,19 +40,28 @@ function requestRender(){
  frame=requestAnimationFrame(()=>{frame=0;updateScene()});
 }
 async function init(){
- if(!window.WebGLRenderingContext){revealError();return}
  try{
   const [THREE,loaderModule]=await Promise.all([import('three'),import('./vendor/loaders/GLTFLoader.js')]);
   const {GLTFLoader}=loaderModule;
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(31,1,.1,60);
-  renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-  renderer.setClearColor(0x000000,0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<768?1.3:1.6));
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  let software=false;
+  try{
+   const webCanvas=document.createElement('canvas');
+   const opts={alpha:true,antialias:true,powerPreference:'high-performance'};
+   const gl=webCanvas.getContext('webgl2',opts)||webCanvas.getContext('webgl',opts);
+   if(!gl)throw new Error('WebGL indisponible');
+   renderer=new THREE.WebGLRenderer({canvas:webCanvas,context:gl,...opts});
+   renderer.setClearColor(0x000000,0);
+   renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<768?1.3:1.6));
+   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;revealError()},{once:true});
+  }catch(e){
+   const {makeCanvasRenderer}=await import('./canvas-renderer.js');
+   renderer=makeCanvasRenderer(THREE);software=true;
+  }
   slot.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;revealError()},{once:true});
   scene.add(new THREE.HemisphereLight(0xfff4e7,0x8b7560,1.75));
   const key=new THREE.DirectionalLight(0xffede0,2.6);key.position.set(-3,5,5);key.castShadow=true;
   key.shadow.mapSize.set(innerWidth<768?512:1024,innerWidth<768?512:1024);
@@ -62,10 +71,10 @@ async function init(){
   const rim=new THREE.DirectionalLight(0xffc8a2,1.6);rim.position.set(2,4,-4);scene.add(rim);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.19}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-2.32;floor.receiveShadow=true;scene.add(floor);
-  const gltf=await new GLTFLoader().loadAsync('./materia.glb');
+  const gltf=await new GLTFLoader().loadAsync(software?'./materia-lite.glb':'./materia.glb');
   model=gltf.scene;
   model.traverse(node=>{
-   if(node.isMesh){node.castShadow=true;node.receiveShadow=true}
+   if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.userData.cpuArt=true}
    if(/^Marble_\d+/.test(node.name)){
     const direction=node.position.clone();direction.z*=.5;direction.normalize();
     parts.push({node,base:node.position.clone(),dir:direction,orientation:node.quaternion.clone(),axis:new THREE.Vector3(.24,.55,.8).normalize()});
@@ -83,6 +92,7 @@ async function init(){
   }
   ready=true;fit();updateScene();art.classList.add('ready');status.textContent='';
   document.documentElement.dataset.modelReady='true';
+  document.documentElement.dataset.renderMode=software?'canvas':'webgl';
   if('ResizeObserver' in window)new ResizeObserver(fit).observe(art);else window.addEventListener('resize',fit,{passive:true});
   if('IntersectionObserver' in window){
    observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)requestRender()},{rootMargin:'80px'});observer.observe(art);
